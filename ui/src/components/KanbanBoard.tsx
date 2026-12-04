@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { Plus, ChevronLeft, ChevronRight, Pencil, Check, X, Loader2 } from 'lucide-react'
+import { useNotify } from '@kirocrew/app-sdk'
 import { GitHubTask, StatusOption } from '../types'
 import { TaskCard } from './TaskCard'
 import { useI18n } from '../i18n'
@@ -74,6 +75,7 @@ export function KanbanBoard({
   renderColumnHeaderActions,
 }: KanbanBoardProps) {
   const { t } = useI18n()
+  const notify = useNotify()
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
   const [dragOverCard, setDragOverCard] = useState<{
     taskId: string
@@ -228,7 +230,7 @@ export function KanbanBoard({
     const trimmed = newColName.trim()
     if (!trimmed || !onCreateColumn) return
     if (statusOptions.some((o) => o.name.trim().toLowerCase() === trimmed.toLowerCase())) {
-      alert(t('kanban.duplicateColumn'))
+      notify(t('kanban.duplicateColumn'), { type: 'error' })
       return
     }
     setCreatingColumn(true)
@@ -262,7 +264,7 @@ export function KanbanBoard({
         (o) => o.id !== optionId && o.name.trim().toLowerCase() === trimmed.toLowerCase()
       )
     ) {
-      alert(t('kanban.duplicateColumn'))
+      notify(t('kanban.duplicateColumn'), { type: 'error' })
       return
     }
     setRenamingColumn(true)

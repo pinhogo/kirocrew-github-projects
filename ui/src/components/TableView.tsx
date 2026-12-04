@@ -1,9 +1,10 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { CheckCircle2, Circle, ExternalLink, Trash2 } from 'lucide-react'
 import { GitHubTask, StatusOption } from '../types'
 import { findDoneStatusName, isDoneStatus } from '../utils/status'
 import { decodeUnicodeEscapes } from '../utils/unicode'
 import { useI18n } from '../i18n'
+import { ConfirmDialog } from './ConfirmDialog'
 
 interface TableViewProps {
   tasks: GitHubTask[]
@@ -23,6 +24,7 @@ export function TableView({
   extraRowActions,
 }: TableViewProps) {
   const { t } = useI18n()
+  const [pendingDeleteTask, setPendingDeleteTask] = useState<GitHubTask | null>(null)
 
   if (tasks.length === 0) {
     return (
@@ -123,15 +125,7 @@ export function TableView({
                         </button>
                       )}
                       <button
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              t('table.deleteConfirm', { title: decodeUnicodeEscapes(task.title) })
-                            )
-                          ) {
-                            onDelete(task.id)
-                          }
-                        }}
+                        onClick={() => setPendingDeleteTask(task)}
                         className="p-1 rounded text-muted hover:text-red-400 hover:bg-border transition-all"
                         title={t('table.deleteTask')}
                       >
@@ -145,6 +139,25 @@ export function TableView({
           </tbody>
         </table>
       </div>
+
+      <ConfirmDialog
+        isOpen={pendingDeleteTask !== null}
+        title={t('table.deleteTask')}
+        description={
+          pendingDeleteTask
+            ? t('table.deleteConfirm', { title: decodeUnicodeEscapes(pendingDeleteTask.title) })
+            : undefined
+        }
+        destructive
+        onCancel={() => setPendingDeleteTask(null)}
+        onConfirm={() => {
+          if (pendingDeleteTask) {
+            const taskId = pendingDeleteTask.id
+            setPendingDeleteTask(null)
+            onDelete(taskId)
+          }
+        }}
+      />
     </div>
   )
 }
