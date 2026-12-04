@@ -176,7 +176,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path in ("/api/status", "/status", "/api/apps/github-projects/status"):
-            return self._send_json(200, {"app": APP_NAME, "version": "1.0.1", "status": "active"})
+            return self._send_json(200, {"app": APP_NAME, "version": "1.0.2", "status": "active"})
 
         return self._send_json(404, {"ok": False, "error": f"Path not found: {path}"})
 
@@ -266,6 +266,58 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(200, {"ok": True, **res})
             except Exception as exc:
                 logger.error("Error deleting task: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Issue details
+        if path in ("/api/issue/details", "/issue/details", "/api/apps/github-projects/issue/details"):
+            try:
+                res = github_client.get_issue_details(body.get("repository"), body.get("number"))
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error fetching issue details: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Add issue comment
+        if path in ("/api/issue/comment", "/issue/comment", "/api/apps/github-projects/issue/comment"):
+            try:
+                res = github_client.add_issue_comment(
+                    body.get("repository"),
+                    body.get("number"),
+                    body.get("body"),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error adding issue comment: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Close / reopen issue
+        if path in ("/api/issue/state", "/issue/state", "/api/apps/github-projects/issue/state"):
+            try:
+                res = github_client.set_issue_state(
+                    body.get("repository"),
+                    body.get("number"),
+                    body.get("action"),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error updating issue state: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Delete GitHub issue permanently
+        if path in ("/api/issue/delete", "/issue/delete", "/api/apps/github-projects/issue/delete"):
+            try:
+                res = github_client.delete_issue(body.get("repository"), body.get("number"))
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error deleting issue: %s", exc)
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
         return self._send_json(404, {"ok": False, "error": f"Path not found: {path}"})

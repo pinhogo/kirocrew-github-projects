@@ -202,8 +202,34 @@ query($owner: String!, $number: Int!, $cursor: String, $first: Int!) {
 """
 
 
-def run_gh_command(args: list[str], timeout: float = 30.0) -> dict[str, Any]:
-    """Execute gh CLI command safely and parse JSON output."""
+_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def validate_repository(repository: Any) -> str:
+    """Validate GitHub repository identifier in strict 'owner/repo' format."""
+    if not isinstance(repository, str):
+        raise ValueError("repository must be a string in 'owner/repo' format")
+    repo = repository.strip()
+    if not _REPO_PATTERN.fullmatch(repo):
+        raise ValueError(f"Invalid repository format: '{repository}'")
+    return repo
+
+
+def validate_issue_number(number: Any) -> int:
+    """Validate that an issue number is a positive integer."""
+    if isinstance(number, (bool, float)):
+        raise ValueError("number must be a positive integer")
+    try:
+        num = int(number)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("number must be a positive integer") from exc
+    if num <= 0:
+        raise ValueError("number must be a positive integer")
+    return num
+
+
+def run_gh_text(args: list[str], timeout: float = 30.0) -> str:
+    """Execute gh CLI command safely without shell and return raw stdout."""
     cmd = ["gh", *args]
     try:
         proc = subprocess.run(
@@ -212,13 +238,20 @@ def run_gh_command(args: list[str], timeout: float = 30.0) -> dict[str, Any]:
             text=True,
             timeout=timeout,
             check=True,
+            shell=False,
         )
-        return json.loads(proc.stdout)
+        return proc.stdout
     except subprocess.CalledProcessError as e:
         logger.error(f"gh command failed: {e.stderr}")
         raise RuntimeError(f"GitHub CLI error: {e.stderr.strip() or e.stdout.strip()}") from e
     except subprocess.TimeoutExpired as e:
         raise TimeoutError(f"GitHub CLI timed out after {timeout}s") from e
+
+
+def run_gh_command(args: list[str], timeout: float = 30.0) -> dict[str, Any]:
+    """Execute gh CLI command safely and parse JSON output."""
+    stdout = run_gh_text(args, timeout=timeout)
+    return json.loads(stdout)
 
 
 def run_graphql_query(query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -389,7 +422,7 @@ def update_task_status(owner: str | None, project_number: int, item_id: str, sta
     target_option_id = None
 
     for sf in project_info["status_fields"]:
-        # Procure pela opção correspondente
+        # Look for the matching option
         for opt in sf["options"]:
             if opt["name"].strip().lower() == status_name.strip().lower():
                 target_field_id = sf["id"]
@@ -399,7 +432,7 @@ def update_task_status(owner: str | None, project_number: int, item_id: str, sta
             break
 
     if not target_field_id or not target_option_id:
-        raise ValueError(f"Status '{status_name}' não encontrado nas colunas do projeto.")
+        raise ValueError(f"Status '{status_name}' not found in project columns.")
 
     mutation = """
     mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
@@ -460,14 +493,14 @@ def create_task(
     item_id = res.get("data", {}).get("addProjectV2DraftIssue", {}).get("projectItem", {}).get("id")
 
     if not item_id:
-        raise RuntimeError("Falha ao criar item no GitHub Project.")
+        raise RuntimeError("Failed to create item in GitHub Project.")
 
-    # Se um status inicial foi especificado, move para a coluna
+    # If an initial status was specified, move to that column
     if status:
         try:
             update_task_status(target_owner, project_number, item_id, status)
         except Exception as e:
-            logger.warning(f"Item criado com ID {item_id}, mas falha ao definir status inicial: {e}")
+            logger.warning(f"Item created with ID {item_id}, but failed to set initial status: {e}")
 
     return {"ok": True, "id": item_id, "title": title, "status": status}
 
@@ -492,3 +525,116 @@ def delete_task(owner: str | None, project_number: int, item_id: str) -> dict[st
     res = run_graphql_query(mutation, {"projectId": project_id, "itemId": item_id})
     deleted_id = res.get("data", {}).get("deleteProjectV2Item", {}).get("deletedItemId")
     return {"ok": True, "deletedItemId": deleted_id or item_id}
+
+
+def get_issue_details(repository: str, number: int) -> dict[str, Any]:
+    """Fetch issue state, comments, labels, and assignees via gh CLI."""
+    repo = validate_repository(repository)
+    num = validate_issue_number(number)
+    data = run_gh_command(
+        [
+            "issue",
+            "view",
+            str(num),
+            "--repo",
+            repo,
+            "--json",
+            "state,comments,labels,assignees,url,title,body",
+        ]
+    )
+
+    raw_comments = data.get("comments") or []
+    comments = []
+    for comment in raw_comments:
+        if not isinstance(comment, dict):
+            continue
+        author_obj = comment.get("author")
+        author_login = (
+            author_obj.get("login")
+            if isinstance(author_obj, dict)
+            else (author_obj if isinstance(author_obj, str) else None)
+        )
+        comments.append(
+            {
+                "id": comment.get("id") or "",
+                "author": author_login or "unknown",
+                "body": comment.get("body") or "",
+                "createdAt": comment.get("createdAt") or "",
+            }
+        )
+
+    raw_labels = data.get("labels") or []
+    labels = []
+    for lbl in raw_labels:
+        if isinstance(lbl, dict) and lbl.get("name"):
+            labels.append({"name": lbl["name"], "color": lbl.get("color") or ""})
+        elif isinstance(lbl, str) and lbl:
+            labels.append({"name": lbl, "color": ""})
+
+    raw_assignees = data.get("assignees") or []
+    assignees = []
+    for assignee in raw_assignees:
+        if isinstance(assignee, dict) and assignee.get("login"):
+            assignees.append(assignee["login"])
+        elif isinstance(assignee, str) and assignee:
+            assignees.append(assignee)
+
+    return {
+        "state": (data.get("state") or "OPEN").upper(),
+        "title": data.get("title") or "",
+        "body": data.get("body") or "",
+        "url": data.get("url") or "",
+        "comments": comments,
+        "labels": labels,
+        "assignees": assignees,
+    }
+
+
+def add_issue_comment(repository: str, number: int, body: str) -> dict[str, Any]:
+    """Post a new comment on a GitHub issue via gh CLI."""
+    repo = validate_repository(repository)
+    num = validate_issue_number(number)
+    if not isinstance(body, str) or not body.strip():
+        raise ValueError("Comment body is required")
+    comment_body = body.strip()
+    output = run_gh_text(
+        ["issue", "comment", str(num), "--repo", repo, "--body", comment_body]
+    )
+    return {
+        "ok": True,
+        "repository": repo,
+        "number": num,
+        "url": output.strip(),
+    }
+
+
+def set_issue_state(repository: str, number: int, action: str) -> dict[str, Any]:
+    """Close or reopen a GitHub issue via gh CLI."""
+    repo = validate_repository(repository)
+    num = validate_issue_number(number)
+    if not isinstance(action, str):
+        raise ValueError("action must be 'close' or 'reopen'")
+    normalized_action = action.strip().lower()
+    if normalized_action not in ("close", "reopen"):
+        raise ValueError("action must be 'close' or 'reopen'")
+    run_gh_text(["issue", normalized_action, str(num), "--repo", repo])
+    return {
+        "ok": True,
+        "repository": repo,
+        "number": num,
+        "action": normalized_action,
+        "state": "CLOSED" if normalized_action == "close" else "OPEN",
+    }
+
+
+def delete_issue(repository: str, number: int) -> dict[str, Any]:
+    """Permanently delete a GitHub issue via gh CLI."""
+    repo = validate_repository(repository)
+    num = validate_issue_number(number)
+    run_gh_text(["issue", "delete", str(num), "--repo", repo, "--yes"])
+    return {
+        "ok": True,
+        "repository": repo,
+        "number": num,
+        "deleted": True,
+    }
