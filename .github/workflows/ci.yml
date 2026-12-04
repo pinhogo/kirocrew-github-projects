@@ -37,5 +37,5 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
-      - name: Install dependencies, typecheck, and build UI
-        run: cd ui && npm ci && npx tsc --noEmit && npm run build
+      - name: Install dependencies, test, typecheck, and build UI
+        run: cd ui && npm ci && npm test && npx tsc --noEmit && npm run build

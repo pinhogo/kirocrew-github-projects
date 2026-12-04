@@ -110,6 +110,18 @@ kirocrew app install .
 kirocrew app enable github-projects
 ```
 
+### Tests & CI
+
+Run the backend and frontend test suites locally (matching `.github/workflows/ci.yml`):
+
+```bash
+# Backend unit tests
+python3 -m unittest discover -s backend/tests -v
+
+# Frontend unit tests & typecheck
+cd ui && npm test && npx tsc --noEmit
+```
+
 ---
 
 ## 🇧🇷 Em Português
