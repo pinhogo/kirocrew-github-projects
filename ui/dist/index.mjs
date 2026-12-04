@@ -1,10 +1,10 @@
-import { jsx as t, jsxs as o, Fragment as lt } from "react/jsx-runtime";
-import { useMemo as le, useRef as $e, useState as f, useLayoutEffect as ht, useEffect as me, useCallback as Re } from "react";
-import { AlertTriangle as et, X as Fe, ExternalLink as Be, ArrowRight as ft, CheckCircle2 as He, Trash2 as qe, EyeOff as rt, Eye as xt, ChevronLeft as vt, ChevronRight as kt, Loader2 as Se, Check as yt, Plus as Le, MoreHorizontal as Ct, Pencil as wt, Circle as Nt, CircleDot as Dt, RotateCcw as Pt, MessageSquare as Mt, RefreshCw as ct, Send as Tt, FolderMinus as jt, Ghost as nt, FolderGit2 as St, Search as Et, Columns as At, AlertCircle as It } from "lucide-react";
-import { useLanguageGeneration as zt, activeLocale as Rt, useNotify as dt, useAppApi as ut, fmtDateTime as Ht, useChatLauncher as $t } from "@kirocrew/app-sdk";
-import { createPortal as tt } from "react-dom";
-import { MarkdownRenderer as ot } from "@kirocrew/app-sdk/ui";
-const Gt = [
+import { jsx as t, jsxs as o, Fragment as ut } from "react/jsx-runtime";
+import { useMemo as be, useRef as Ie, useState as v, useLayoutEffect as kt, useEffect as ce, useCallback as He } from "react";
+import { AlertTriangle as Le, X as qe, ExternalLink as Ue, ArrowRight as yt, CheckCircle2 as $e, Trash2 as We, EyeOff as st, Eye as Ct, ChevronLeft as wt, ChevronRight as Nt, Loader2 as Me, Check as Dt, Plus as Fe, MoreHorizontal as Mt, Pencil as Tt, Circle as Pt, CircleDot as jt, RotateCcw as St, MessageSquare as Et, RefreshCw as mt, Send as At, FolderMinus as It, Ghost as it, FolderGit2 as zt, Search as Rt, Columns as Ht, AlertCircle as $t } from "lucide-react";
+import { useLanguageGeneration as Gt, activeLocale as _t, useNotify as pt, useAppApi as bt, fmtDateTime as Lt, useChatLauncher as Ft } from "@kirocrew/app-sdk";
+import { createPortal as nt } from "react-dom";
+import { MarkdownRenderer as lt } from "@kirocrew/app-sdk/ui";
+const Ot = [
   "done",
   "completed",
   "concluído",
@@ -14,14 +14,14 @@ const Gt = [
   "completado",
   "finalizado"
 ];
-function Ue(e) {
-  return e ? Gt.includes(e.trim().toLowerCase()) : !1;
+function Ke(e) {
+  return e ? Ot.includes(e.trim().toLowerCase()) : !1;
 }
-function at(e) {
-  const s = e.find((n) => Ue(n.name));
+function ot(e) {
+  const s = e.find((n) => Ke(n.name));
   return (s == null ? void 0 : s.name) || "Done";
 }
-function ge(e) {
+function he(e) {
   if (!e) return "";
   try {
     return e.replace(/\\u([0-9a-fA-F]{4})/g, (s, n) => String.fromCharCode(parseInt(n, 16)));
@@ -29,7 +29,7 @@ function ge(e) {
     return e;
   }
 }
-const Lt = {
+const Bt = {
   // App header & global messages
   "app.title": "GitHub Projects",
   "app.noProjectsFound": "No projects found",
@@ -52,6 +52,7 @@ const Lt = {
   "app.columnsAll": "All",
   "app.newTask": "New Task",
   "app.refreshTasks": "Refresh tasks",
+  "app.truncatedWarning": "Showing first {shown} of {total} tasks. Some items were omitted by the fetch limit.",
   // KanbanBoard
   "kanban.prevColumn": "Previous column",
   "kanban.nextColumn": "Next column",
@@ -167,7 +168,7 @@ const Lt = {
   "agentMenu.summarizeColumnDesc": "Highlight progress, blockers, and next actions",
   "agentMenu.askColumn": "Ask about this column",
   "agentMenu.askColumnDesc": "Open chat prefilled with all column tasks"
-}, _t = {
+}, qt = {
   // App header & global messages
   "app.title": "GitHub Projects",
   "app.noProjectsFound": "No se encontraron proyectos",
@@ -190,6 +191,7 @@ const Lt = {
   "app.columnsAll": "Todas",
   "app.newTask": "Nueva tarea",
   "app.refreshTasks": "Actualizar tareas",
+  "app.truncatedWarning": "Mostrando las primeras {shown} de {total} tareas. Algunos elementos se omitieron por el límite de carga.",
   // KanbanBoard
   "kanban.prevColumn": "Columna anterior",
   "kanban.nextColumn": "Siguiente columna",
@@ -305,7 +307,7 @@ const Lt = {
   "agentMenu.summarizeColumnDesc": "Destacar progreso, bloqueos y próximos pasos",
   "agentMenu.askColumn": "Preguntar sobre esta columna",
   "agentMenu.askColumnDesc": "Abrir chat precargado con todas las tareas de la columna"
-}, Ot = {
+}, Ut = {
   // App header & global messages
   "app.title": "GitHub Projects",
   "app.noProjectsFound": "Nenhum projeto encontrado",
@@ -328,6 +330,7 @@ const Lt = {
   "app.columnsAll": "Todas",
   "app.newTask": "Nova Tarefa",
   "app.refreshTasks": "Atualizar tarefas",
+  "app.truncatedWarning": "Exibindo as primeiras {shown} de {total} tarefas. Alguns itens foram omitidos pelo limite de carregamento.",
   // KanbanBoard
   "kanban.prevColumn": "Coluna anterior",
   "kanban.nextColumn": "Próxima coluna",
@@ -443,140 +446,140 @@ const Lt = {
   "agentMenu.summarizeColumnDesc": "Destacar progresso, bloqueios e próximos passos",
   "agentMenu.askColumn": "Perguntar sobre esta coluna",
   "agentMenu.askColumnDesc": "Abrir chat preenchido com todas as tarefas da coluna"
-}, Ye = {
-  en: Lt,
-  es: _t,
-  "pt-BR": Ot
+}, tt = {
+  en: Bt,
+  es: qt,
+  "pt-BR": Ut
 };
-function mt(e) {
+function gt(e) {
   let s = e;
   if (s === void 0)
     try {
-      s = Rt();
+      s = _t();
     } catch {
       s = "en";
     }
   const n = (s || "").trim().toLowerCase();
   return n.startsWith("pt") ? "pt-BR" : n.startsWith("es") ? "es" : "en";
 }
-function F(e, s, n) {
-  const l = n ?? mt();
-  let i = (Ye[l] || Ye.en)[e] ?? Ye.en[e] ?? e;
+function O(e, s, n) {
+  const l = n ?? gt();
+  let i = (tt[l] || tt.en)[e] ?? tt.en[e] ?? e;
   if (s)
-    for (const [x, v] of Object.entries(s))
-      i = i.replace(new RegExp(`\\{${x}\\}`, "g"), String(v));
+    for (const [y, C] of Object.entries(s))
+      i = i.replace(new RegExp(`\\{${y}\\}`, "g"), String(C));
   return i;
 }
-function Pe() {
-  const e = zt(), s = le(() => mt(), [e]), n = le(() => (l, b) => F(l, b, s), [s]);
+function Ne() {
+  const e = Gt(), s = be(() => gt(), [e]), n = be(() => (l, g) => O(l, g, s), [s]);
   return { locale: s, t: n };
 }
-const De = 8;
-function _e({
+const we = 8;
+function Oe({
   isOpen: e,
   anchorRef: s,
   onClose: n,
   children: l,
-  className: b = "",
+  className: g = "",
   align: i = "right",
-  preferredPlacement: x = "bottom",
-  offset: v = 6,
-  minWidth: d = 180,
-  width: C,
-  role: N
+  preferredPlacement: y = "bottom",
+  offset: C = 6,
+  minWidth: c = 180,
+  width: N,
+  role: D
 }) {
-  const S = $e(null), [j, M] = f(null);
-  return ht(() => {
+  const I = Ie(null), [E, S] = v(null);
+  return kt(() => {
     if (!e) {
-      M(null);
+      S(null);
       return;
     }
     const z = () => {
-      const W = s.current, E = S.current;
-      if (!W) return;
-      const k = W.getBoundingClientRect(), P = E == null ? void 0 : E.getBoundingClientRect(), g = C ?? Math.max((P == null ? void 0 : P.width) || 0, d), _ = (P == null ? void 0 : P.height) || 0, J = window.innerHeight - k.bottom - v - De, D = k.top - v - De;
-      let B = x === "top";
-      x === "bottom" && _ > 0 && J < _ && D > J ? B = !0 : x === "top" && _ > 0 && D < _ && J > D && (B = !1);
-      let Q = B ? k.top - _ - v : k.bottom + v;
-      if (_ > 0) {
-        const Y = Math.max(De, window.innerHeight - _ - De);
-        Q = Math.min(Math.max(De, Q), Y);
+      const K = s.current, P = I.current;
+      if (!K) return;
+      const w = K.getBoundingClientRect(), T = P == null ? void 0 : P.getBoundingClientRect(), h = N ?? Math.max((T == null ? void 0 : T.width) || 0, c), G = (T == null ? void 0 : T.height) || 0, Y = window.innerHeight - w.bottom - C - we, U = w.top - C - we;
+      let J = y === "top";
+      y === "bottom" && G > 0 && Y < G && U > Y ? J = !0 : y === "top" && G > 0 && U < G && Y > U && (J = !1);
+      let V = J ? w.top - G - C : w.bottom + C;
+      if (G > 0) {
+        const R = Math.max(we, window.innerHeight - G - we);
+        V = Math.min(Math.max(we, V), R);
       }
-      let X = i === "right" ? k.right - g : k.left;
-      const oe = Math.max(De, window.innerWidth - g - De);
-      X = Math.min(Math.max(De, X), oe), M({ top: Q, left: X });
+      let ee = i === "right" ? w.right - h : w.left;
+      const p = Math.max(we, window.innerWidth - h - we);
+      ee = Math.min(Math.max(we, ee), p), S({ top: V, left: ee });
     };
     z();
-    const L = window.requestAnimationFrame(z);
-    return () => window.cancelAnimationFrame(L);
-  }, [e, s, i, x, v, d, C]), me(() => {
+    const F = window.requestAnimationFrame(z);
+    return () => window.cancelAnimationFrame(F);
+  }, [e, s, i, y, C, c, N]), ce(() => {
     if (!e) return;
-    const z = (k) => {
-      k.key === "Escape" && (k.stopPropagation(), n());
-    }, L = (k) => {
-      var g, _;
-      const P = k.target;
-      P && ((g = S.current) != null && g.contains(P) || (_ = s.current) != null && _.contains(P) || n());
-    }, W = () => {
+    const z = (w) => {
+      w.key === "Escape" && (w.stopPropagation(), n());
+    }, F = (w) => {
+      var h, G;
+      const T = w.target;
+      T && ((h = I.current) != null && h.contains(T) || (G = s.current) != null && G.contains(T) || n());
+    }, K = () => {
       n();
-    }, E = (k) => {
-      var g;
-      const P = k.target;
-      P && ((g = S.current) != null && g.contains(P)) || n();
+    }, P = (w) => {
+      var h;
+      const T = w.target;
+      T && ((h = I.current) != null && h.contains(T)) || n();
     };
-    return document.addEventListener("keydown", z), document.addEventListener("mousedown", L), window.addEventListener("resize", W), window.addEventListener("scroll", E, !0), () => {
-      document.removeEventListener("keydown", z), document.removeEventListener("mousedown", L), window.removeEventListener("resize", W), window.removeEventListener("scroll", E, !0);
+    return document.addEventListener("keydown", z), document.addEventListener("mousedown", F), window.addEventListener("resize", K), window.addEventListener("scroll", P, !0), () => {
+      document.removeEventListener("keydown", z), document.removeEventListener("mousedown", F), window.removeEventListener("resize", K), window.removeEventListener("scroll", P, !0);
     };
-  }, [e, s, n]), !e || typeof document > "u" ? null : tt(
+  }, [e, s, n]), !e || typeof document > "u" ? null : nt(
     /* @__PURE__ */ t(
       "div",
       {
-        ref: S,
-        role: N,
+        ref: I,
+        role: D,
         onClick: (z) => z.stopPropagation(),
         onMouseDown: (z) => z.stopPropagation(),
         style: {
           position: "fixed",
-          top: j ? `${j.top}px` : "-9999px",
-          left: j ? `${j.left}px` : "-9999px",
+          top: E ? `${E.top}px` : "-9999px",
+          left: E ? `${E.left}px` : "-9999px",
           zIndex: 9999,
-          ...C !== void 0 ? { width: `${C}px` } : { minWidth: `${d}px` },
+          ...N !== void 0 ? { width: `${N}px` } : { minWidth: `${c}px` },
           backgroundColor: "var(--bg-elevated, var(--card, var(--bg, #1e1e2e)))",
           borderColor: "var(--border)",
           boxShadow: "0 14px 36px rgba(0, 0, 0, 0.55)",
-          visibility: j ? "visible" : "hidden"
+          visibility: E ? "visible" : "hidden"
         },
-        className: `border border-border rounded-lg overflow-hidden text-xs ${b}`,
+        className: `border border-border rounded-lg overflow-hidden text-xs ${g}`,
         children: l
       }
     ),
     document.body
   );
 }
-function We({
+function Je({
   isOpen: e,
   title: s,
   description: n,
   confirmLabel: l = "Confirmar",
-  cancelLabel: b = "Cancelar",
+  cancelLabel: g = "Cancelar",
   destructive: i = !1,
-  onConfirm: x,
-  onCancel: v
+  onConfirm: y,
+  onCancel: C
 }) {
-  return me(() => {
+  return ce(() => {
     if (!e) return;
-    const d = (C) => {
-      C.key === "Escape" && (C.stopPropagation(), v());
+    const c = (N) => {
+      N.key === "Escape" && (N.stopPropagation(), C());
     };
-    return document.addEventListener("keydown", d), () => document.removeEventListener("keydown", d);
-  }, [e, v]), !e || typeof document > "u" ? null : tt(
+    return document.addEventListener("keydown", c), () => document.removeEventListener("keydown", c);
+  }, [e, C]), !e || typeof document > "u" ? null : nt(
     /* @__PURE__ */ t(
       "div",
       {
         style: { zIndex: 9995 },
         className: "fixed inset-0 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4",
-        onClick: (d) => {
-          d.stopPropagation(), v();
+        onClick: (c) => {
+          c.stopPropagation(), C();
         },
         role: "dialog",
         "aria-modal": "true",
@@ -589,23 +592,23 @@ function We({
               boxShadow: "0 14px 36px rgba(0, 0, 0, 0.55)"
             },
             className: "w-full max-w-sm rounded-xl border border-border overflow-hidden text-text",
-            onClick: (d) => d.stopPropagation(),
+            onClick: (c) => c.stopPropagation(),
             children: [
               /* @__PURE__ */ o("div", { className: "flex items-center justify-between px-4 py-3 border-b border-border", children: [
                 /* @__PURE__ */ o("div", { className: "flex items-center gap-2", children: [
-                  i && /* @__PURE__ */ t(et, { size: 15, className: "text-red-400 shrink-0" }),
+                  i && /* @__PURE__ */ t(Le, { size: 15, className: "text-red-400 shrink-0" }),
                   /* @__PURE__ */ t("h3", { id: "confirm-dialog-title", className: "text-sm font-semibold text-text", children: s })
                 ] }),
                 /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    onClick: (d) => {
-                      d.stopPropagation(), v();
+                    onClick: (c) => {
+                      c.stopPropagation(), C();
                     },
                     className: "text-muted hover:text-text p-1 rounded-md hover:bg-border transition-colors",
                     "aria-label": "Fechar",
-                    children: /* @__PURE__ */ t(Fe, { size: 14 })
+                    children: /* @__PURE__ */ t(qe, { size: 14 })
                   }
                 )
               ] }),
@@ -615,18 +618,18 @@ function We({
                   "button",
                   {
                     type: "button",
-                    onClick: (d) => {
-                      d.stopPropagation(), v();
+                    onClick: (c) => {
+                      c.stopPropagation(), C();
                     },
                     className: "px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-muted hover:text-text hover:bg-border/50 transition-colors",
-                    children: b
+                    children: g
                   }
                 ),
                 /* @__PURE__ */ t(
                   "button",
                   {
                     type: "button",
-                    onClick: x,
+                    onClick: y,
                     className: `px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${i ? "bg-red-600 hover:bg-red-500 text-white" : "bg-accent text-accent-text hover:opacity-90"}`,
                     children: l
                   }
@@ -640,49 +643,76 @@ function We({
     document.body
   );
 }
-const Ft = 180;
-function Bt({
+const Wt = 180, Kt = "application/x-kan-task";
+function Jt({
   task: e,
   statusOptions: s,
   onMoveStatus: n,
   onDelete: l,
-  onSelectTask: b,
+  onSelectTask: g,
   extraActions: i,
-  dropPosition: x,
-  onCardDragOver: v,
-  onCardDrop: d
+  dropPosition: y,
+  onCardDragOver: C,
+  onCardDrop: c
 }) {
-  const { t: C } = Pe(), [N, S] = f(!1), [j, M] = f(!1), [z, L] = f(!1), W = $e(null), E = Ue(e.status), k = at(s), P = ge(e.title), g = (D) => {
-    D.stopPropagation(), S((B) => !B);
+  const { t: N } = Ne(), [D, I] = v(!1), [E, S] = v(!1), [z, F] = v(!1), K = Ie(null), P = Ie([]), w = Ke(e.status), T = ot(s), h = he(e.title);
+  ce(() => {
+    if (!D || s.length === 0) return;
+    const p = s.findIndex((ne) => ne.name === e.status), R = p >= 0 ? p : 0, Q = window.requestAnimationFrame(() => {
+      var ne;
+      (ne = P.current[R]) == null || ne.focus();
+    });
+    return () => window.cancelAnimationFrame(Q);
+  }, [D, s, e.status]);
+  const G = (p = !1) => {
+    I(!1), p && window.requestAnimationFrame(() => {
+      var R;
+      (R = K.current) == null || R.focus();
+    });
+  }, Y = (p) => {
+    p.stopPropagation(), I((R) => !R);
+  }, U = (p) => {
+    G(!0), p !== e.status && n(e.id, p);
+  }, J = (p, R, Q) => {
+    var ne, ge, de, oe;
+    if (p.key === "ArrowDown") {
+      p.preventDefault(), p.stopPropagation();
+      const ie = (R + 1) % s.length;
+      (ne = P.current[ie]) == null || ne.focus();
+    } else if (p.key === "ArrowUp") {
+      p.preventDefault(), p.stopPropagation();
+      const ie = (R - 1 + s.length) % s.length;
+      (ge = P.current[ie]) == null || ge.focus();
+    } else p.key === "Home" ? (p.preventDefault(), p.stopPropagation(), (de = P.current[0]) == null || de.focus()) : p.key === "End" ? (p.preventDefault(), p.stopPropagation(), (oe = P.current[s.length - 1]) == null || oe.focus()) : p.key === "Enter" || p.key === " " ? (p.preventDefault(), p.stopPropagation(), U(Q)) : p.key === "Escape" && (p.preventDefault(), p.stopPropagation(), G(!0));
   };
   return /* @__PURE__ */ o(
     "div",
     {
       draggable: !0,
-      onDragStart: (D) => {
-        L(!0), S(!1), D.dataTransfer.setData(
-          "text/plain",
+      onDragStart: (p) => {
+        F(!0), I(!1), p.dataTransfer.setData(
+          Kt,
           JSON.stringify({ taskId: e.id, currentStatus: e.status })
-        ), D.dataTransfer.effectAllowed = "move";
+        ), p.dataTransfer.effectAllowed = "move";
       },
       onDragEnd: () => {
-        L(!1);
+        F(!1);
       },
-      onDragOver: (D) => v == null ? void 0 : v(D, e),
-      onDrop: (D) => d == null ? void 0 : d(D, e),
-      onClick: () => b == null ? void 0 : b(e),
+      onDragOver: (p) => C == null ? void 0 : C(p, e),
+      onDrop: (p) => c == null ? void 0 : c(p, e),
+      onClick: () => g == null ? void 0 : g(e),
       style: {
-        boxShadow: x === "before" ? "inset 0 2px 0 0 var(--accent)" : x === "after" ? "inset 0 -2px 0 0 var(--accent)" : void 0
+        boxShadow: y === "before" ? "inset 0 2px 0 0 var(--accent)" : y === "after" ? "inset 0 -2px 0 0 var(--accent)" : void 0
       },
-      className: `group relative flex flex-col gap-1.5 p-2.5 rounded-lg bg-bg border border-border hover:border-border-strong hover:shadow-md transition-all overflow-hidden ${b ? "cursor-pointer" : ""} ${z ? "opacity-50" : ""}`,
+      className: `group relative flex flex-col gap-1.5 p-2.5 rounded-lg bg-bg border border-border hover:border-border-strong hover:shadow-md transition-all overflow-hidden ${g ? "cursor-pointer" : ""} ${z ? "opacity-50" : ""}`,
       children: [
         /* @__PURE__ */ o("div", { className: "flex items-start justify-between gap-2 min-w-0", children: [
-          /* @__PURE__ */ t("span", { className: "text-xs font-semibold leading-snug line-clamp-2 text-text min-w-0 flex-1 break-words", children: ge(e.title) }),
+          /* @__PURE__ */ t("span", { className: "text-xs font-semibold leading-snug line-clamp-2 text-text min-w-0 flex-1 break-words", children: he(e.title) }),
           (i || e.url) && /* @__PURE__ */ o(
             "div",
             {
               className: "flex items-center gap-0.5 shrink-0",
-              onClick: (D) => D.stopPropagation(),
+              onClick: (p) => p.stopPropagation(),
               children: [
                 i,
                 e.url && /* @__PURE__ */ t(
@@ -692,10 +722,11 @@ function Bt({
                     target: "_blank",
                     rel: "noreferrer",
                     draggable: !1,
-                    onClick: (D) => D.stopPropagation(),
-                    className: "text-muted hover:text-text opacity-0 group-hover:opacity-100 transition-opacity p-0.5 shrink-0",
-                    title: C("taskCard.openOnGitHub"),
-                    children: /* @__PURE__ */ t(Be, { size: 12 })
+                    onClick: (p) => p.stopPropagation(),
+                    className: "text-muted hover:text-text opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 shrink-0",
+                    title: N("taskCard.openOnGitHub"),
+                    "aria-label": N("taskCard.openOnGitHub"),
+                    children: /* @__PURE__ */ t(Ue, { size: 12 })
                   }
                 )
               ]
@@ -707,32 +738,36 @@ function Bt({
             e.number ? /* @__PURE__ */ o("span", { className: "font-mono text-muted/80 shrink-0", children: [
               "#",
               e.number
-            ] }) : /* @__PURE__ */ t("span", { className: "text-[10px] bg-border px-1.5 py-0.2 rounded font-mono font-medium shrink-0", children: C("taskCard.draft") }),
+            ] }) : /* @__PURE__ */ t("span", { className: "text-[10px] bg-border px-1.5 py-0.2 rounded font-mono font-medium shrink-0", children: N("taskCard.draft") }),
             e.repository && /* @__PURE__ */ t("span", { className: "text-muted/60 text-[10px] truncate min-w-0", children: e.repository })
           ] }),
-          /* @__PURE__ */ o("div", { className: "flex items-center gap-0.5 shrink-0", onClick: (D) => D.stopPropagation(), children: [
+          /* @__PURE__ */ o("div", { className: "flex items-center gap-0.5 shrink-0", onClick: (p) => p.stopPropagation(), children: [
             /* @__PURE__ */ o("div", { className: "relative", children: [
               /* @__PURE__ */ t(
                 "button",
                 {
-                  ref: W,
+                  ref: K,
                   type: "button",
-                  onClick: g,
-                  className: "p-1 rounded hover:bg-border text-muted hover:text-text opacity-0 group-hover:opacity-100 transition-all",
-                  title: C("taskCard.moveToAnotherStatus"),
-                  children: /* @__PURE__ */ t(ft, { size: 13 })
+                  onClick: Y,
+                  className: `p-1 rounded hover:bg-border text-muted hover:text-text transition-all ${D ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100"}`,
+                  title: N("taskCard.moveToAnotherStatus"),
+                  "aria-label": N("taskCard.moveToAnotherStatus"),
+                  "aria-haspopup": "menu",
+                  "aria-expanded": D,
+                  children: /* @__PURE__ */ t(yt, { size: 13 })
                 }
               ),
               /* @__PURE__ */ o(
-                _e,
+                Oe,
                 {
-                  isOpen: N,
-                  anchorRef: W,
-                  onClose: () => S(!1),
+                  isOpen: D,
+                  anchorRef: K,
+                  onClose: () => G(!1),
                   align: "right",
                   preferredPlacement: "top",
                   offset: 4,
-                  minWidth: Ft,
+                  minWidth: Wt,
+                  role: "menu",
                   className: "py-1",
                   children: [
                     /* @__PURE__ */ t(
@@ -740,61 +775,69 @@ function Bt({
                       {
                         style: { backgroundColor: "var(--bg, #16161c)" },
                         className: "px-2.5 py-1.5 text-[10px] font-semibold text-muted uppercase tracking-wider border-b border-border/60",
-                        children: C("taskCard.moveTaskTo")
+                        children: N("taskCard.moveTaskTo")
                       }
                     ),
-                    /* @__PURE__ */ t("div", { className: "max-h-48 overflow-y-auto py-0.5", children: s.map((D) => /* @__PURE__ */ t(
+                    /* @__PURE__ */ t("div", { className: "max-h-48 overflow-y-auto py-0.5", children: s.map((p, R) => /* @__PURE__ */ t(
                       "button",
                       {
-                        type: "button",
-                        onClick: (B) => {
-                          B.stopPropagation(), S(!1), D.name !== e.status && n(e.id, D.name);
+                        ref: (Q) => {
+                          P.current[R] = Q;
                         },
-                        className: `w-full text-left px-2.5 py-1.5 hover:bg-border transition-colors truncate ${D.name === e.status ? "text-accent font-semibold" : "text-text"}`,
-                        children: D.name
+                        type: "button",
+                        role: "menuitemradio",
+                        "aria-checked": p.name === e.status,
+                        onClick: (Q) => {
+                          Q.stopPropagation(), U(p.name);
+                        },
+                        onKeyDown: (Q) => J(Q, R, p.name),
+                        className: `w-full text-left px-2.5 py-1.5 hover:bg-border focus:bg-border focus:outline-none transition-colors truncate ${p.name === e.status ? "text-accent font-semibold" : "text-text"}`,
+                        children: p.name
                       },
-                      D.id
+                      p.id
                     )) })
                   ]
                 }
               )
             ] }),
-            !E && /* @__PURE__ */ t(
+            !w && /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: (D) => {
-                  D.stopPropagation(), n(e.id, k);
+                onClick: (p) => {
+                  p.stopPropagation(), n(e.id, T);
                 },
-                title: C("taskCard.completeTask"),
-                className: "opacity-0 group-hover:opacity-100 hover:text-emerald-400 text-muted transition-all p-1",
-                children: /* @__PURE__ */ t(He, { size: 13 })
+                title: N("taskCard.completeTask"),
+                "aria-label": N("taskCard.completeTask"),
+                className: "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100 hover:text-emerald-400 text-muted transition-all p-1",
+                children: /* @__PURE__ */ t($e, { size: 13 })
               }
             ),
             /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: (D) => {
-                  D.stopPropagation(), M(!0);
+                onClick: (p) => {
+                  p.stopPropagation(), S(!0);
                 },
-                title: C("taskCard.removeFromProject"),
-                className: "opacity-0 group-hover:opacity-100 hover:text-red-400 text-muted transition-all p-1",
-                children: /* @__PURE__ */ t(qe, { size: 13 })
+                title: N("taskCard.removeFromProject"),
+                "aria-label": N("taskCard.removeFromProject"),
+                className: "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100 hover:text-red-400 text-muted transition-all p-1",
+                children: /* @__PURE__ */ t(We, { size: 13 })
               }
             )
           ] })
         ] }),
         /* @__PURE__ */ t(
-          We,
+          Je,
           {
-            isOpen: j,
-            title: C("taskCard.removeFromProject"),
-            description: C("taskCard.deleteConfirm", { title: P }),
+            isOpen: E,
+            title: N("taskCard.removeFromProject"),
+            description: N("taskCard.deleteConfirm", { title: h }),
             destructive: !0,
-            onCancel: () => M(!1),
+            onCancel: () => S(!1),
             onConfirm: () => {
-              M(!1), l(e.id);
+              S(!1), l(e.id);
             }
           }
         )
@@ -802,7 +845,7 @@ function Bt({
     }
   );
 }
-const Ge = [
+const _e = [
   { id: "GRAY", hex: "#71717a", border: "rgba(113,113,122,0.32)", bg: "rgba(113,113,122,0.10)" },
   { id: "BLUE", hex: "#3b82f6", border: "rgba(59,130,246,0.32)", bg: "rgba(59,130,246,0.10)" },
   { id: "GREEN", hex: "#10b981", border: "rgba(16,185,129,0.32)", bg: "rgba(16,185,129,0.10)" },
@@ -811,7 +854,7 @@ const Ge = [
   { id: "RED", hex: "#ef4444", border: "rgba(239,68,68,0.32)", bg: "rgba(239,68,68,0.10)" },
   { id: "PINK", hex: "#ec4899", border: "rgba(236,72,153,0.32)", bg: "rgba(236,72,153,0.10)" },
   { id: "PURPLE", hex: "#a855f7", border: "rgba(168,85,247,0.32)", bg: "rgba(168,85,247,0.10)" }
-], qt = {
+], Qt = {
   backlog: "#71717a",
   "to do": "#eab308",
   todo: "#eab308",
@@ -830,174 +873,186 @@ const Ge = [
   completado: "#10b981",
   freeze: "#64748b"
 };
-function Ut({
+function Xt({
   tasks: e,
   statusOptions: s,
   columnCount: n,
   activeColIndex: l,
-  onColIndexChange: b,
+  onColIndexChange: g,
   onMoveStatus: i,
-  onReorderTask: x,
-  onDelete: v,
-  onOpenCreate: d,
-  onCreateColumn: C,
-  onRenameColumn: N,
-  onChangeColumnColor: S,
-  onReorderColumns: j,
-  onDeleteColumn: M,
+  onReorderTask: y,
+  onDelete: C,
+  onOpenCreate: c,
+  onCreateColumn: N,
+  onRenameColumn: D,
+  onChangeColumnColor: I,
+  onReorderColumns: E,
+  onDeleteColumn: S,
   hiddenColumns: z = [],
-  onToggleHideColumn: L,
-  onShowAllColumns: W,
-  onSelectTask: E,
-  extraCardActions: k,
-  renderColumnHeaderActions: P
+  onToggleHideColumn: F,
+  onShowAllColumns: K,
+  onSelectTask: P,
+  extraCardActions: w,
+  renderColumnHeaderActions: T
 }) {
-  const { t: g } = Pe(), _ = dt(), [J, D] = f(null), [B, Q] = f(null), [X, oe] = f(null), [Y, he] = f(null), [fe, Ce] = f(!1), [pe, ee] = f(""), [se, xe] = f("BLUE"), [q, ie] = f(!1), [we, ve] = f(null), [Ne, ke] = f(""), [ye, Ee] = f(!1), [U, ce] = f(null), Me = $e(null), [V, de] = f(null), be = $e(null), [te, h] = f(null), I = (a, m, y) => {
-    oe(m), ce(null), de(null), a.dataTransfer.setData(
-      "text/plain",
-      JSON.stringify({ kind: "column", optionId: m, colName: y })
+  const { t: h } = Ne(), G = pt(), [Y, U] = v(null), [J, V] = v(null), [ee, p] = v(null), [R, Q] = v(null), [ne, ge] = v(!1), [de, oe] = v(""), [ie, Te] = v("BLUE"), [Z, te] = v(!1), [ue, me] = v(null), [xe, ve] = v(""), [Ce, Pe] = v(!1), [re, ke] = v(null), De = Ie(null), [le, ae] = v(null), ye = Ie(null), [pe, k] = v(null), A = "application/x-kan-task", B = "application/x-kan-column", _ = (a, m, x) => {
+    p(m), ke(null), ae(null), a.dataTransfer.setData(
+      B,
+      JSON.stringify({ optionId: m, colName: x })
     ), a.dataTransfer.effectAllowed = "move";
-  }, ae = () => {
-    oe(null), he(null);
-  }, O = (a, m, y) => {
-    if (a.preventDefault(), a.dataTransfer.dropEffect = "move", X && y && X !== y) {
-      const G = a.currentTarget.getBoundingClientRect(), K = a.clientX < G.left + G.width / 2 ? "left" : "right";
-      he(
-        (H) => (H == null ? void 0 : H.optionId) === y && H.side === K ? H : { optionId: y, side: K }
-      );
+  }, Ge = () => {
+    p(null), Q(null);
+  }, ze = (a, m, x) => {
+    const j = a.dataTransfer.types.includes(A), L = a.dataTransfer.types.includes(B);
+    if (!(!j && !L)) {
+      if (a.preventDefault(), a.dataTransfer.dropEffect = "move", L && ee && x && ee !== x) {
+        const q = a.currentTarget.getBoundingClientRect(), W = a.clientX < q.left + q.width / 2 ? "left" : "right";
+        Q(
+          (X) => (X == null ? void 0 : X.optionId) === x && X.side === W ? X : { optionId: x, side: W }
+        );
+        return;
+      }
+      j && !ee && Y !== m && U(m);
+    }
+  }, Qe = (a, m) => {
+    a.currentTarget.contains(a.relatedTarget) || (U((x) => x === m ? null : x), V(null), Q(null));
+  }, Re = (a, m, x) => {
+    if (ee || !a.dataTransfer.types.includes(A)) return;
+    a.preventDefault(), a.stopPropagation(), a.dataTransfer.dropEffect = "move", Y !== x && U(x);
+    const j = a.currentTarget.getBoundingClientRect(), L = a.clientY < j.top + j.height / 2 ? "before" : "after";
+    V(
+      (q) => (q == null ? void 0 : q.taskId) === m.id && q.position === L ? q : { taskId: m.id, position: L }
+    );
+  }, Xe = (a, m, x) => {
+    if (ee || !a.dataTransfer.types.includes(A)) return;
+    a.preventDefault(), a.stopPropagation();
+    const j = a.currentTarget.getBoundingClientRect(), L = a.clientY < j.top + j.height / 2 ? "before" : "after";
+    U(null), V(null);
+    const q = a.dataTransfer.getData(A);
+    if (q)
+      try {
+        const W = JSON.parse(q);
+        if (!W.taskId || W.taskId === m.id) return;
+        y ? y(W.taskId, x, m.id, L) : W.currentStatus !== x && i(W.taskId, x);
+      } catch {
+      }
+  }, Ye = (a, m, x) => {
+    const j = a.dataTransfer.types.includes(A), L = a.dataTransfer.types.includes(B);
+    if (!j && !L) return;
+    a.preventDefault();
+    const q = (R == null ? void 0 : R.side) ?? "right";
+    if (U(null), V(null), Q(null), p(null), L) {
+      const W = a.dataTransfer.getData(B);
+      if (!W) return;
+      try {
+        const X = JSON.parse(W);
+        if (!X.optionId || !x || X.optionId === x || !E) return;
+        const $ = s.map((et) => et.id).filter(Boolean).filter((et) => et !== X.optionId), se = $.indexOf(x);
+        if (se === -1) return;
+        const Ae = q === "left" ? se : se + 1, vt = [
+          ...$.slice(0, Ae),
+          X.optionId,
+          ...$.slice(Ae)
+        ];
+        E(vt);
+      } catch {
+      }
       return;
     }
-    !X && J !== m && D(m);
-  }, Ke = (a, m) => {
-    a.currentTarget.contains(a.relatedTarget) || (D((y) => y === m ? null : y), Q(null), he(null));
-  }, Je = (a, m, y) => {
-    if (X) return;
-    a.preventDefault(), a.stopPropagation(), a.dataTransfer.dropEffect = "move", J !== y && D(y);
-    const G = a.currentTarget.getBoundingClientRect(), K = a.clientY < G.top + G.height / 2 ? "before" : "after";
-    Q(
-      (H) => (H == null ? void 0 : H.taskId) === m.id && H.position === K ? H : { taskId: m.id, position: K }
-    );
-  }, Qe = (a, m, y) => {
-    if (X) return;
-    a.preventDefault(), a.stopPropagation();
-    const G = a.currentTarget.getBoundingClientRect(), K = a.clientY < G.top + G.height / 2 ? "before" : "after";
-    D(null), Q(null);
-    const H = a.dataTransfer.getData("text/plain");
-    if (H)
+    if (j) {
+      const W = a.dataTransfer.getData(A);
+      if (!W) return;
       try {
-        const re = JSON.parse(H);
-        if (re.kind === "column" || !re.taskId || re.taskId === m.id) return;
-        x ? x(re.taskId, y, m.id, K) : re.currentStatus !== y && i(re.taskId, y);
+        const X = JSON.parse(W);
+        if (!X.taskId) return;
+        y ? y(X.taskId, m) : X.currentStatus !== m && i(X.taskId, m);
       } catch {
       }
-  }, Xe = (a, m, y) => {
-    a.preventDefault();
-    const G = (Y == null ? void 0 : Y.side) ?? "right";
-    D(null), Q(null), he(null), oe(null);
-    const K = a.dataTransfer.getData("text/plain");
-    if (K)
-      try {
-        const H = JSON.parse(K);
-        if (H.kind === "column") {
-          if (!H.optionId || !y || H.optionId === y || !j) return;
-          const Te = s.map((je) => je.id).filter(Boolean).filter((je) => je !== H.optionId), ze = Te.indexOf(y);
-          if (ze === -1) return;
-          const $ = G === "left" ? ze : ze + 1, ne = [
-            ...Te.slice(0, $),
-            H.optionId,
-            ...Te.slice($)
-          ];
-          j(ne);
-          return;
-        }
-        if (!H.taskId) return;
-        x ? x(H.taskId, m) : H.currentStatus !== m && i(H.taskId, m);
-      } catch {
-      }
-  }, Ae = le(() => {
+    }
+  }, je = be(() => {
     const a = /* @__PURE__ */ new Map();
     return s.forEach(
       (m) => a.set(m.name, { optionId: m.id, color: m.color, items: [] })
     ), e.forEach((m) => {
-      const y = m.status || g("kanban.noStatus");
-      a.has(y) || a.set(y, { items: [] }), a.get(y).items.push(m);
-    }), Array.from(a.entries()).map(([m, y]) => ({
+      const x = m.status || h("kanban.noStatus");
+      a.has(x) || a.set(x, { items: [] }), a.get(x).items.push(m);
+    }), Array.from(a.entries()).map(([m, x]) => ({
       name: m,
-      optionId: y.optionId,
-      color: y.color,
-      items: y.items,
-      count: y.items.length
+      optionId: x.optionId,
+      color: x.color,
+      items: x.items,
+      count: x.items.length
     }));
-  }, [e, s, g]), Ie = le(() => new Set(z), [z]), ue = le(
-    () => Ae.filter((a) => !Ie.has(a.name)),
-    [Ae, Ie]
-  ), r = le(
-    () => Ae.filter((a) => Ie.has(a.name)),
-    [Ae, Ie]
-  ), c = le(() => {
-    if (ue.length === 0) return [];
-    if (n === "all") return ue;
-    const a = Math.max(1, parseInt(n, 10) || 1), m = Math.min(l, Math.max(0, ue.length - a));
-    return ue.slice(m, m + a);
-  }, [ue, n, l]), u = l > 0, T = n !== "all" && l + (parseInt(n, 10) || 1) < ue.length, p = (a, m) => {
+  }, [e, s, h]), Se = be(() => new Set(z), [z]), fe = be(
+    () => je.filter((a) => !Se.has(a.name)),
+    [je, Se]
+  ), Ee = be(
+    () => je.filter((a) => Se.has(a.name)),
+    [je, Se]
+  ), Ve = be(() => {
+    if (fe.length === 0) return [];
+    if (n === "all") return fe;
+    const a = Math.max(1, parseInt(n, 10) || 1), m = Math.min(l, Math.max(0, fe.length - a));
+    return fe.slice(m, m + a);
+  }, [fe, n, l]), r = l > 0, b = n !== "all" && l + (parseInt(n, 10) || 1) < fe.length, u = (a, m) => {
     if (m) {
-      const G = Ge.find((K) => K.id === m.toUpperCase());
-      if (G) return { hex: G.hex, border: G.border };
+      const j = _e.find((L) => L.id === m.toUpperCase());
+      if (j) return { hex: j.hex, border: j.border };
     }
-    const y = a.toLowerCase();
-    for (const [G, K] of Object.entries(qt))
-      if (y.includes(G)) return { hex: K, border: "var(--border)" };
+    const x = a.toLowerCase();
+    for (const [j, L] of Object.entries(Qt))
+      if (x.includes(j)) return { hex: L, border: "var(--border)" };
     return { hex: "#71717a", border: "var(--border)" };
-  }, w = async (a) => {
+  }, d = async (a) => {
     a.preventDefault();
-    const m = pe.trim();
-    if (!(!m || !C)) {
-      if (s.some((y) => y.name.trim().toLowerCase() === m.toLowerCase())) {
-        _(g("kanban.duplicateColumn"), { type: "error" });
+    const m = de.trim();
+    if (!(!m || !N)) {
+      if (s.some((x) => x.name.trim().toLowerCase() === m.toLowerCase())) {
+        G(h("kanban.duplicateColumn"), { type: "error" });
         return;
       }
-      ie(!0);
+      te(!0);
       try {
-        await C(m, se), ee(""), Ce(!1);
+        await N(m, ie), oe(""), ge(!1);
       } finally {
-        ie(!1);
+        te(!1);
       }
     }
-  }, A = (a, m) => {
-    ve(a), ke(m);
-  }, R = () => {
-    ve(null), ke("");
-  }, Z = async (a, m) => {
-    const y = Ne.trim();
-    if (!y || y === m || !N) {
-      R();
+  }, f = (a, m) => {
+    me(a), ve(m);
+  }, M = () => {
+    me(null), ve("");
+  }, H = async (a, m) => {
+    const x = xe.trim();
+    if (!x || x === m || !D) {
+      M();
       return;
     }
     if (s.some(
-      (G) => G.id !== a && G.name.trim().toLowerCase() === y.toLowerCase()
+      (j) => j.id !== a && j.name.trim().toLowerCase() === x.toLowerCase()
     )) {
-      _(g("kanban.duplicateColumn"), { type: "error" });
+      G(h("kanban.duplicateColumn"), { type: "error" });
       return;
     }
-    Ee(!0);
+    Pe(!0);
     try {
-      await N(a, m, y), R();
+      await D(a, m, x), M();
     } finally {
-      Ee(!1);
+      Pe(!1);
     }
   };
   return /* @__PURE__ */ o("div", { className: "flex flex-col gap-3 h-full", children: [
-    r.length > 0 && L && /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 flex-wrap px-1 text-[11px] text-muted select-none", children: [
-      /* @__PURE__ */ t(rt, { size: 12, className: "shrink-0" }),
-      /* @__PURE__ */ t("span", { className: "font-medium", children: g("kanban.hiddenColumns", { count: r.length }) }),
-      r.map((a) => /* @__PURE__ */ o(
+    Ee.length > 0 && F && /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 flex-wrap px-1 text-[11px] text-muted select-none", children: [
+      /* @__PURE__ */ t(st, { size: 12, className: "shrink-0" }),
+      /* @__PURE__ */ t("span", { className: "font-medium", children: h("kanban.hiddenColumns", { count: Ee.length }) }),
+      Ee.map((a) => /* @__PURE__ */ o(
         "button",
         {
           type: "button",
-          onClick: () => L(a.name),
+          onClick: () => F(a.name),
           className: "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-bg hover:border-accent text-text transition-colors",
           children: [
-            /* @__PURE__ */ t(xt, { size: 10 }),
+            /* @__PURE__ */ t(Ct, { size: 10 }),
             /* @__PURE__ */ t("span", { children: a.name }),
             /* @__PURE__ */ o("span", { className: "text-muted", children: [
               "(",
@@ -1008,44 +1063,44 @@ function Ut({
         },
         a.name
       )),
-      W && r.length > 1 && /* @__PURE__ */ t(
+      K && Ee.length > 1 && /* @__PURE__ */ t(
         "button",
         {
           type: "button",
-          onClick: W,
+          onClick: K,
           className: "text-accent hover:underline font-medium ml-1",
-          children: g("kanban.showAllColumns")
+          children: h("kanban.showAllColumns")
         }
       )
     ] }),
-    n !== "all" && ue.length > 1 && /* @__PURE__ */ o("div", { className: "flex items-center justify-between px-1 select-none", children: [
+    n !== "all" && fe.length > 1 && /* @__PURE__ */ o("div", { className: "flex items-center justify-between px-1 select-none", children: [
       /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5", children: [
         /* @__PURE__ */ t(
           "button",
           {
-            disabled: !u,
-            onClick: () => b(Math.max(0, l - 1)),
+            disabled: !r,
+            onClick: () => g(Math.max(0, l - 1)),
             className: "p-1 rounded-md border border-border hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed text-muted hover:text-text transition-all",
-            title: g("kanban.prevColumn"),
-            children: /* @__PURE__ */ t(vt, { size: 14 })
+            title: h("kanban.prevColumn"),
+            children: /* @__PURE__ */ t(wt, { size: 14 })
           }
         ),
-        /* @__PURE__ */ t("span", { className: "text-xs text-muted font-medium", children: g("kanban.columnOf", { current: l + 1, total: ue.length }) }),
+        /* @__PURE__ */ t("span", { className: "text-xs text-muted font-medium", children: h("kanban.columnOf", { current: l + 1, total: fe.length }) }),
         /* @__PURE__ */ t(
           "button",
           {
-            disabled: !T,
-            onClick: () => b(l + 1),
+            disabled: !b,
+            onClick: () => g(l + 1),
             className: "p-1 rounded-md border border-border hover:bg-surface disabled:opacity-30 disabled:cursor-not-allowed text-muted hover:text-text transition-all",
-            title: g("kanban.nextColumn"),
-            children: /* @__PURE__ */ t(kt, { size: 14 })
+            title: h("kanban.nextColumn"),
+            children: /* @__PURE__ */ t(Nt, { size: 14 })
           }
         )
       ] }),
-      /* @__PURE__ */ t("div", { className: "hidden sm:flex items-center gap-1 overflow-x-auto max-w-[60%] py-0.5", children: ue.map((a, m) => /* @__PURE__ */ o(
+      /* @__PURE__ */ t("div", { className: "hidden sm:flex items-center gap-1 overflow-x-auto max-w-[60%] py-0.5", children: fe.map((a, m) => /* @__PURE__ */ o(
         "button",
         {
-          onClick: () => b(m),
+          onClick: () => g(m),
           className: `px-2 py-0.5 rounded text-[10px] font-semibold transition-all whitespace-nowrap ${m === l ? "bg-accent text-accent-text" : "bg-surface border border-border text-muted hover:text-text"}`,
           children: [
             a.name,
@@ -1058,63 +1113,63 @@ function Ut({
       )) })
     ] }),
     /* @__PURE__ */ o("div", { className: "flex items-start gap-3 flex-1 overflow-x-auto pb-4", children: [
-      c.map((a) => {
-        const m = p(a.name, a.color), y = n === "1", G = J === a.name, K = !!(a.optionId && we === a.optionId), H = !!(a.optionId && N), re = !!(a.optionId && S), Te = !!(a.optionId && j && !K), ze = a.optionId && (Y == null ? void 0 : Y.optionId) === a.optionId ? Y.side : null;
+      Ve.map((a) => {
+        const m = u(a.name, a.color), x = n === "1", j = Y === a.name, L = !!(a.optionId && ue === a.optionId), q = !!(a.optionId && D), W = !!(a.optionId && I), X = !!(a.optionId && E && !L), Ze = a.optionId && (R == null ? void 0 : R.optionId) === a.optionId ? R.side : null;
         return /* @__PURE__ */ o(
           "div",
           {
-            onDragOver: ($) => O($, a.name, a.optionId),
-            onDragLeave: ($) => Ke($, a.name),
-            onDrop: ($) => Xe($, a.name, a.optionId),
+            onDragOver: ($) => ze($, a.name, a.optionId),
+            onDragLeave: ($) => Qe($, a.name),
+            onDrop: ($) => Ye($, a.name, a.optionId),
             style: {
-              borderColor: G ? "var(--accent)" : m.border,
-              boxShadow: ze === "left" ? "-3px 0 0 0 var(--accent)" : ze === "right" ? "3px 0 0 0 var(--accent)" : void 0,
-              opacity: a.optionId && X === a.optionId ? 0.5 : 1
+              borderColor: j ? "var(--accent)" : m.border,
+              boxShadow: Ze === "left" ? "-3px 0 0 0 var(--accent)" : Ze === "right" ? "3px 0 0 0 var(--accent)" : void 0,
+              opacity: a.optionId && ee === a.optionId ? 0.5 : 1
             },
-            className: `flex flex-col rounded-xl border overflow-hidden shadow-xs flex-shrink-0 transition-all ${G ? "bg-accent/10 ring-1 ring-accent/40" : "bg-surface/90"} ${y ? "w-full min-w-0" : "w-[250px] sm:w-[272px]"}`,
+            className: `flex flex-col rounded-xl border overflow-hidden shadow-xs flex-shrink-0 transition-all ${j ? "bg-accent/10 ring-1 ring-accent/40" : "bg-surface/90"} ${x ? "w-full min-w-0" : "w-[250px] sm:w-[272px]"}`,
             children: [
               /* @__PURE__ */ o(
                 "div",
                 {
-                  draggable: Te,
-                  onDragStart: ($) => Te && a.optionId && I($, a.optionId, a.name),
-                  onDragEnd: ae,
-                  className: `group/col flex items-center justify-between gap-1.5 px-3 py-2 border-b border-border bg-bg/50 select-none ${Te ? "cursor-grab active:cursor-grabbing" : ""}`,
+                  draggable: X,
+                  onDragStart: ($) => X && a.optionId && _($, a.optionId, a.name),
+                  onDragEnd: Ge,
+                  className: `group/col flex items-center justify-between gap-1.5 px-3 py-2 border-b border-border bg-bg/50 select-none ${X ? "cursor-grab active:cursor-grabbing" : ""}`,
                   children: [
                     /* @__PURE__ */ o("div", { className: "flex items-center gap-2 min-w-0 flex-1", children: [
                       /* @__PURE__ */ t(
                         "button",
                         {
                           type: "button",
-                          disabled: !re,
+                          disabled: !W,
                           onClick: ($) => {
-                            $.stopPropagation(), !(!re || !a.optionId) && (Me.current = $.currentTarget, ce(
-                              (ne) => (ne == null ? void 0 : ne.optionId) === a.optionId ? null : { optionId: a.optionId, name: a.name }
+                            $.stopPropagation(), !(!W || !a.optionId) && (De.current = $.currentTarget, ke(
+                              (se) => (se == null ? void 0 : se.optionId) === a.optionId ? null : { optionId: a.optionId, name: a.name }
                             ));
                           },
-                          title: re ? g("kanban.changeColor") : void 0,
+                          title: W ? h("kanban.changeColor") : void 0,
                           style: {
                             width: "10px",
                             height: "10px",
                             borderRadius: "9999px",
                             backgroundColor: m.hex,
                             flexShrink: 0,
-                            cursor: re ? "pointer" : "default"
+                            cursor: W ? "pointer" : "default"
                           },
-                          className: re ? "hover:scale-125 transition-transform" : ""
+                          className: W ? "hover:scale-125 transition-transform" : ""
                         }
                       ),
-                      K && a.optionId ? /* @__PURE__ */ o("div", { className: "flex items-center gap-1 min-w-0 flex-1", children: [
+                      L && a.optionId ? /* @__PURE__ */ o("div", { className: "flex items-center gap-1 min-w-0 flex-1", children: [
                         /* @__PURE__ */ t(
                           "input",
                           {
                             type: "text",
                             autoFocus: !0,
-                            value: Ne,
-                            disabled: ye,
-                            onChange: ($) => ke($.target.value),
+                            value: xe,
+                            disabled: Ce,
+                            onChange: ($) => ve($.target.value),
                             onKeyDown: ($) => {
-                              $.key === "Enter" ? ($.preventDefault(), Z(a.optionId, a.name)) : $.key === "Escape" && R();
+                              $.key === "Enter" ? ($.preventDefault(), H(a.optionId, a.name)) : $.key === "Escape" && M();
                             },
                             className: "w-full min-w-0 bg-bg border border-accent rounded px-1.5 py-0.5 text-xs font-semibold text-text focus:outline-none"
                           }
@@ -1123,59 +1178,59 @@ function Ut({
                           "button",
                           {
                             type: "button",
-                            disabled: ye,
-                            onClick: () => Z(a.optionId, a.name),
+                            disabled: Ce,
+                            onClick: () => H(a.optionId, a.name),
                             className: "p-0.5 rounded text-emerald-400 hover:bg-border shrink-0",
-                            title: g("kanban.saveColumn"),
-                            children: ye ? /* @__PURE__ */ t(Se, { size: 12, className: "animate-spin" }) : /* @__PURE__ */ t(yt, { size: 12 })
+                            title: h("kanban.saveColumn"),
+                            children: Ce ? /* @__PURE__ */ t(Me, { size: 12, className: "animate-spin" }) : /* @__PURE__ */ t(Dt, { size: 12 })
                           }
                         ),
                         /* @__PURE__ */ t(
                           "button",
                           {
                             type: "button",
-                            disabled: ye,
-                            onClick: R,
+                            disabled: Ce,
+                            onClick: M,
                             className: "p-0.5 rounded text-muted hover:text-text hover:bg-border shrink-0",
-                            title: g("createModal.cancel"),
-                            children: /* @__PURE__ */ t(Fe, { size: 12 })
+                            title: h("createModal.cancel"),
+                            children: /* @__PURE__ */ t(qe, { size: 12 })
                           }
                         )
                       ] }) : /* @__PURE__ */ t(
                         "span",
                         {
-                          onDoubleClick: () => H && a.optionId && A(a.optionId, a.name),
-                          title: H ? `${a.name} (${g("kanban.renameColumn")})` : a.name,
+                          onDoubleClick: () => q && a.optionId && f(a.optionId, a.name),
+                          title: q ? `${a.name} (${h("kanban.renameColumn")})` : a.name,
                           className: "font-semibold text-xs tracking-tight uppercase truncate",
                           children: a.name
                         }
                       )
                     ] }),
-                    !K && /* @__PURE__ */ o("div", { className: "flex items-center gap-0.5 shrink-0", children: [
+                    !L && /* @__PURE__ */ o("div", { className: "flex items-center gap-0.5 shrink-0", children: [
                       /* @__PURE__ */ t("span", { className: "px-1.5 py-0.5 rounded-full bg-border/80 text-[11px] font-bold text-muted", children: a.count }),
-                      P == null ? void 0 : P(a.name, a.items),
+                      T == null ? void 0 : T(a.name, a.items),
                       /* @__PURE__ */ t(
                         "button",
                         {
                           type: "button",
-                          onClick: () => d(a.name),
+                          onClick: () => c(a.name),
                           className: "p-1 rounded text-muted hover:text-text hover:bg-border transition-colors",
-                          title: g("kanban.addTaskInColumn", { column: a.name }),
-                          children: /* @__PURE__ */ t(Le, { size: 13 })
+                          title: h("kanban.addTaskInColumn", { column: a.name }),
+                          children: /* @__PURE__ */ t(Fe, { size: 13 })
                         }
                       ),
-                      (H || L || a.optionId && M) && /* @__PURE__ */ t(
+                      (q || F || a.optionId && S) && /* @__PURE__ */ t(
                         "button",
                         {
                           type: "button",
                           onClick: ($) => {
-                            $.stopPropagation(), be.current = $.currentTarget, de(
-                              (ne) => (ne == null ? void 0 : ne.name) === a.name ? null : { optionId: a.optionId, name: a.name, color: a.color }
+                            $.stopPropagation(), ye.current = $.currentTarget, ae(
+                              (se) => (se == null ? void 0 : se.name) === a.name ? null : { optionId: a.optionId, name: a.name, color: a.color }
                             );
                           },
                           className: "p-1 rounded text-muted hover:text-text hover:bg-border transition-colors",
-                          title: g("kanban.columnOptions"),
-                          children: /* @__PURE__ */ t(Ct, { size: 13 })
+                          title: h("kanban.columnOptions"),
+                          children: /* @__PURE__ */ t(Mt, { size: 13 })
                         }
                       )
                     ] })
@@ -1183,27 +1238,27 @@ function Ut({
                 }
               ),
               /* @__PURE__ */ t("div", { className: "flex flex-col gap-1.5 p-2 max-h-[calc(100vh-240px)] min-h-[120px] overflow-y-auto", children: a.items.length === 0 ? /* @__PURE__ */ o("div", { className: "flex flex-col items-center justify-center p-6 text-muted text-xs border border-dashed border-border/80 rounded-lg text-center", children: [
-                /* @__PURE__ */ t("span", { children: g("kanban.emptyColumn") }),
+                /* @__PURE__ */ t("span", { children: h("kanban.emptyColumn") }),
                 /* @__PURE__ */ t(
                   "button",
                   {
-                    onClick: () => d(a.name),
+                    onClick: () => c(a.name),
                     className: "mt-2 text-accent hover:underline text-[11px] font-medium",
-                    children: g("kanban.createTaskHere")
+                    children: h("kanban.createTaskHere")
                   }
                 )
               ] }) : a.items.map(($) => /* @__PURE__ */ t(
-                Bt,
+                Jt,
                 {
                   task: $,
                   statusOptions: s,
                   onMoveStatus: i,
-                  onDelete: v,
-                  onSelectTask: E,
-                  extraActions: k == null ? void 0 : k($),
-                  dropPosition: (B == null ? void 0 : B.taskId) === $.id ? B.position : null,
-                  onCardDragOver: (ne, je) => Je(ne, je, a.name),
-                  onCardDrop: (ne, je) => Qe(ne, je, a.name)
+                  onDelete: C,
+                  onSelectTask: P,
+                  extraActions: w == null ? void 0 : w($),
+                  dropPosition: (J == null ? void 0 : J.taskId) === $.id ? J.position : null,
+                  onCardDragOver: (se, Ae) => Re(se, Ae, a.name),
+                  onCardDrop: (se, Ae) => Xe(se, Ae, a.name)
                 },
                 $.id
               )) })
@@ -1212,10 +1267,10 @@ function Ut({
           a.optionId || a.name
         );
       }),
-      C && /* @__PURE__ */ t("div", { className: "flex-shrink-0 w-[230px]", children: fe ? /* @__PURE__ */ o(
+      N && /* @__PURE__ */ t("div", { className: "flex-shrink-0 w-[230px]", children: ne ? /* @__PURE__ */ o(
         "form",
         {
-          onSubmit: w,
+          onSubmit: d,
           style: {
             backgroundColor: "var(--bg-elevated, var(--card, var(--bg, #1e1e2e)))"
           },
@@ -1227,35 +1282,35 @@ function Ut({
                 type: "text",
                 autoFocus: !0,
                 required: !0,
-                disabled: q,
-                placeholder: g("kanban.newColumnPlaceholder"),
-                value: pe,
-                onChange: (a) => ee(a.target.value),
+                disabled: Z,
+                placeholder: h("kanban.newColumnPlaceholder"),
+                value: de,
+                onChange: (a) => oe(a.target.value),
                 onKeyDown: (a) => {
-                  a.key === "Escape" && (Ce(!1), ee(""));
+                  a.key === "Escape" && (ge(!1), oe(""));
                 },
                 className: "bg-bg border border-border rounded-lg px-2.5 py-1.5 text-xs text-text focus:outline-none focus:border-accent"
               }
             ),
             /* @__PURE__ */ o("div", { className: "flex items-center justify-between gap-1", children: [
               /* @__PURE__ */ o("span", { className: "text-[11px] text-muted", children: [
-                g("kanban.columnColor"),
+                h("kanban.columnColor"),
                 ":"
               ] }),
-              /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5 flex-wrap", children: Ge.map((a) => /* @__PURE__ */ t(
+              /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5 flex-wrap", children: _e.map((a) => /* @__PURE__ */ t(
                 "button",
                 {
                   type: "button",
-                  onClick: () => xe(a.id),
+                  onClick: () => Te(a.id),
                   title: a.id,
                   style: {
                     width: "16px",
                     height: "16px",
                     borderRadius: "9999px",
                     backgroundColor: a.hex,
-                    outline: se === a.id ? "2px solid var(--accent)" : "none",
+                    outline: ie === a.id ? "2px solid var(--accent)" : "none",
                     outlineOffset: "2px",
-                    opacity: se === a.id ? 1 : 0.72
+                    opacity: ie === a.id ? 1 : 0.72
                   },
                   className: "transition-transform hover:scale-110"
                 },
@@ -1267,23 +1322,23 @@ function Ut({
                 "button",
                 {
                   type: "button",
-                  disabled: q,
+                  disabled: Z,
                   onClick: () => {
-                    Ce(!1), ee("");
+                    ge(!1), oe("");
                   },
                   className: "px-2.5 py-1 rounded-md border border-border text-muted hover:text-text transition-colors",
-                  children: g("createModal.cancel")
+                  children: h("createModal.cancel")
                 }
               ),
               /* @__PURE__ */ o(
                 "button",
                 {
                   type: "submit",
-                  disabled: q || !pe.trim(),
+                  disabled: Z || !de.trim(),
                   className: "inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-accent text-accent-text hover:opacity-90 font-medium disabled:opacity-50",
                   children: [
-                    q && /* @__PURE__ */ t(Se, { size: 12, className: "animate-spin" }),
-                    /* @__PURE__ */ t("span", { children: g("kanban.saveColumn") })
+                    Z && /* @__PURE__ */ t(Me, { size: 12, className: "animate-spin" }),
+                    /* @__PURE__ */ t("span", { children: h("kanban.saveColumn") })
                   ]
                 }
               )
@@ -1294,35 +1349,35 @@ function Ut({
         "button",
         {
           type: "button",
-          onClick: () => Ce(!0),
+          onClick: () => ge(!0),
           className: "w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-dashed border-border hover:border-accent text-muted hover:text-text bg-bg/30 hover:bg-bg/60 text-xs font-medium transition-all",
           children: [
-            /* @__PURE__ */ t(Le, { size: 14 }),
-            /* @__PURE__ */ t("span", { children: g("kanban.addColumn") })
+            /* @__PURE__ */ t(Fe, { size: 14 }),
+            /* @__PURE__ */ t("span", { children: h("kanban.addColumn") })
           ]
         }
       ) })
     ] }),
     /* @__PURE__ */ t(
-      _e,
+      Oe,
       {
-        isOpen: !!U,
-        anchorRef: Me,
-        onClose: () => ce(null),
+        isOpen: !!re,
+        anchorRef: De,
+        onClose: () => ke(null),
         align: "left",
         preferredPlacement: "bottom",
         minWidth: 172,
         className: "rounded-xl p-2.5 text-xs",
-        children: U && /* @__PURE__ */ o("div", { className: "flex flex-col gap-2", children: [
-          /* @__PURE__ */ t("span", { className: "text-[10px] font-semibold uppercase tracking-wider text-muted", children: g("kanban.changeColor") }),
-          /* @__PURE__ */ t("div", { className: "flex items-center gap-2 flex-wrap", children: Ge.map((a) => /* @__PURE__ */ t(
+        children: re && /* @__PURE__ */ o("div", { className: "flex flex-col gap-2", children: [
+          /* @__PURE__ */ t("span", { className: "text-[10px] font-semibold uppercase tracking-wider text-muted", children: h("kanban.changeColor") }),
+          /* @__PURE__ */ t("div", { className: "flex items-center gap-2 flex-wrap", children: _e.map((a) => /* @__PURE__ */ t(
             "button",
             {
               type: "button",
               title: a.id,
               onClick: () => {
-                const m = U;
-                ce(null), S == null || S(m.optionId, m.name, a.id);
+                const m = re;
+                ke(null), I == null || I(m.optionId, m.name, a.id);
               },
               style: {
                 width: "18px",
@@ -1338,34 +1393,34 @@ function Ut({
       }
     ),
     /* @__PURE__ */ t(
-      _e,
+      Oe,
       {
-        isOpen: !!V,
-        anchorRef: be,
-        onClose: () => de(null),
+        isOpen: !!le,
+        anchorRef: ye,
+        onClose: () => ae(null),
         align: "right",
         preferredPlacement: "bottom",
         minWidth: 196,
         className: "rounded-xl py-1 text-xs",
-        children: V && /* @__PURE__ */ o("div", { className: "flex flex-col", children: [
-          V.optionId && N && /* @__PURE__ */ o(
+        children: le && /* @__PURE__ */ o("div", { className: "flex flex-col", children: [
+          le.optionId && D && /* @__PURE__ */ o(
             "button",
             {
               type: "button",
               onClick: () => {
-                const a = V;
-                de(null), A(a.optionId, a.name);
+                const a = le;
+                ae(null), f(a.optionId, a.name);
               },
               className: "flex items-center gap-2 px-3 py-1.5 text-left text-text hover:bg-border transition-colors",
               children: [
-                /* @__PURE__ */ t(wt, { size: 12, className: "text-muted" }),
-                /* @__PURE__ */ t("span", { children: g("kanban.renameColumn") })
+                /* @__PURE__ */ t(Tt, { size: 12, className: "text-muted" }),
+                /* @__PURE__ */ t("span", { children: h("kanban.renameColumn") })
               ]
             }
           ),
-          V.optionId && S && /* @__PURE__ */ o("div", { className: "px-3 py-1.5 border-y border-border/50 my-0.5 flex flex-col gap-1.5", children: [
-            /* @__PURE__ */ t("span", { className: "text-[10px] font-semibold uppercase tracking-wider text-muted", children: g("kanban.changeColor") }),
-            /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5 flex-wrap", children: Ge.map((a) => {
+          le.optionId && I && /* @__PURE__ */ o("div", { className: "px-3 py-1.5 border-y border-border/50 my-0.5 flex flex-col gap-1.5", children: [
+            /* @__PURE__ */ t("span", { className: "text-[10px] font-semibold uppercase tracking-wider text-muted", children: h("kanban.changeColor") }),
+            /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5 flex-wrap", children: _e.map((a) => {
               var m;
               return /* @__PURE__ */ t(
                 "button",
@@ -1373,15 +1428,15 @@ function Ut({
                   type: "button",
                   title: a.id,
                   onClick: () => {
-                    const y = V;
-                    de(null), S(y.optionId, y.name, a.id);
+                    const x = le;
+                    ae(null), I(x.optionId, x.name, a.id);
                   },
                   style: {
                     width: "15px",
                     height: "15px",
                     borderRadius: "9999px",
                     backgroundColor: a.hex,
-                    outline: ((m = V.color) == null ? void 0 : m.toUpperCase()) === a.id ? "2px solid var(--accent)" : "none",
+                    outline: ((m = le.color) == null ? void 0 : m.toUpperCase()) === a.id ? "2px solid var(--accent)" : "none",
                     outlineOffset: "1px"
                   },
                   className: "hover:scale-115 transition-transform"
@@ -1390,33 +1445,33 @@ function Ut({
               );
             }) })
           ] }),
-          L && /* @__PURE__ */ o(
+          F && /* @__PURE__ */ o(
             "button",
             {
               type: "button",
               onClick: () => {
-                const a = V.name;
-                de(null), L(a);
+                const a = le.name;
+                ae(null), F(a);
               },
               className: "flex items-center gap-2 px-3 py-1.5 text-left text-text hover:bg-border transition-colors",
               children: [
-                /* @__PURE__ */ t(rt, { size: 12, className: "text-muted" }),
-                /* @__PURE__ */ t("span", { children: g("kanban.hideColumn") })
+                /* @__PURE__ */ t(st, { size: 12, className: "text-muted" }),
+                /* @__PURE__ */ t("span", { children: h("kanban.hideColumn") })
               ]
             }
           ),
-          V.optionId && M && s.length > 1 && /* @__PURE__ */ o(
+          le.optionId && S && s.length > 1 && /* @__PURE__ */ o(
             "button",
             {
               type: "button",
               onClick: () => {
-                const a = V;
-                de(null), h({ optionId: a.optionId, name: a.name });
+                const a = le;
+                ae(null), k({ optionId: a.optionId, name: a.name });
               },
               className: "flex items-center gap-2 px-3 py-1.5 text-left text-red-400 hover:bg-red-500/10 transition-colors",
               children: [
-                /* @__PURE__ */ t(qe, { size: 12 }),
-                /* @__PURE__ */ t("span", { children: g("kanban.deleteColumn") })
+                /* @__PURE__ */ t(We, { size: 12 }),
+                /* @__PURE__ */ t("span", { children: h("kanban.deleteColumn") })
               ]
             }
           )
@@ -1424,162 +1479,162 @@ function Ut({
       }
     ),
     /* @__PURE__ */ t(
-      We,
+      Je,
       {
-        isOpen: !!te,
-        title: g("kanban.deleteColumn"),
-        description: te ? g("kanban.deleteColumnConfirm", { column: te.name }) : "",
-        confirmLabel: g("kanban.deleteColumn"),
-        cancelLabel: g("createModal.cancel"),
+        isOpen: !!pe,
+        title: h("kanban.deleteColumn"),
+        description: pe ? h("kanban.deleteColumnConfirm", { column: pe.name }) : "",
+        confirmLabel: h("kanban.deleteColumn"),
+        cancelLabel: h("createModal.cancel"),
         destructive: !0,
-        onCancel: () => h(null),
+        onCancel: () => k(null),
         onConfirm: () => {
-          te && (M == null || M(te.optionId, te.name)), h(null);
+          pe && (S == null || S(pe.optionId, pe.name)), k(null);
         }
       }
     )
   ] });
 }
-function Wt({
+function Yt({
   tasks: e,
   statusOptions: s,
   onMoveStatus: n,
   onDelete: l,
-  onSelectTask: b,
+  onSelectTask: g,
   extraRowActions: i
 }) {
-  const { t: x } = Pe(), [v, d] = f(null);
+  const { t: y } = Ne(), [C, c] = v(null);
   if (e.length === 0)
-    return /* @__PURE__ */ t("div", { className: "flex flex-col items-center justify-center p-12 text-muted text-xs border border-dashed border-border rounded-xl", children: x("table.emptyFilter") });
-  const C = at(s);
+    return /* @__PURE__ */ t("div", { className: "flex flex-col items-center justify-center p-12 text-muted text-xs border border-dashed border-border rounded-xl", children: y("table.emptyFilter") });
+  const N = ot(s);
   return /* @__PURE__ */ o("div", { className: "w-full bg-surface border border-border rounded-xl overflow-hidden shadow-xs text-xs flex flex-col max-h-[calc(100vh-170px)]", children: [
     /* @__PURE__ */ t("div", { className: "overflow-x-auto overflow-y-auto flex-1", children: /* @__PURE__ */ o("table", { className: "w-full text-left border-collapse", children: [
       /* @__PURE__ */ t("thead", { className: "sticky top-0 bg-surface border-b border-border z-10", children: /* @__PURE__ */ o("tr", { className: "text-muted font-semibold select-none bg-bg/80", children: [
-        /* @__PURE__ */ t("th", { className: "p-3 w-1/2", children: x("table.headerTitle") }),
-        /* @__PURE__ */ t("th", { className: "p-3 w-48", children: x("table.headerStatus") }),
-        /* @__PURE__ */ t("th", { className: "p-3 w-40", children: x("table.headerRepository") }),
-        /* @__PURE__ */ t("th", { className: "p-3 text-right w-32", children: x("table.headerActions") })
+        /* @__PURE__ */ t("th", { className: "p-3 w-1/2", children: y("table.headerTitle") }),
+        /* @__PURE__ */ t("th", { className: "p-3 w-48", children: y("table.headerStatus") }),
+        /* @__PURE__ */ t("th", { className: "p-3 w-40", children: y("table.headerRepository") }),
+        /* @__PURE__ */ t("th", { className: "p-3 text-right w-32", children: y("table.headerActions") })
       ] }) }),
-      /* @__PURE__ */ t("tbody", { className: "divide-y divide-border/60", children: e.map((N) => {
-        const S = Ue(N.status);
+      /* @__PURE__ */ t("tbody", { className: "divide-y divide-border/60", children: e.map((D) => {
+        const I = Ke(D.status);
         return /* @__PURE__ */ o("tr", { className: "hover:bg-bg/40 transition-colors group", children: [
           /* @__PURE__ */ t("td", { className: "p-3 font-medium text-text", children: /* @__PURE__ */ o("div", { className: "flex items-center gap-2", children: [
-            S ? /* @__PURE__ */ t(He, { size: 15, className: "text-emerald-500 shrink-0" }) : /* @__PURE__ */ t(Nt, { size: 15, className: "text-muted shrink-0" }),
+            I ? /* @__PURE__ */ t($e, { size: 15, className: "text-emerald-500 shrink-0" }) : /* @__PURE__ */ t(Pt, { size: 15, className: "text-muted shrink-0" }),
             /* @__PURE__ */ t(
               "button",
               {
                 type: "button",
-                onClick: () => b == null ? void 0 : b(N),
-                className: `font-semibold text-xs leading-relaxed text-left ${b ? "hover:text-accent cursor-pointer transition-colors" : ""}`,
-                children: ge(N.title)
+                onClick: () => g == null ? void 0 : g(D),
+                className: `font-semibold text-xs leading-relaxed text-left ${g ? "hover:text-accent cursor-pointer transition-colors" : ""}`,
+                children: he(D.title)
               }
             ),
-            N.number && /* @__PURE__ */ o("span", { className: "font-mono text-[10px] text-muted shrink-0", children: [
+            D.number && /* @__PURE__ */ o("span", { className: "font-mono text-[10px] text-muted shrink-0", children: [
               "#",
-              N.number
+              D.number
             ] }),
-            N.url && /* @__PURE__ */ t(
+            D.url && /* @__PURE__ */ t(
               "a",
               {
-                href: N.url,
+                href: D.url,
                 target: "_blank",
                 rel: "noreferrer",
-                onClick: (j) => j.stopPropagation(),
+                onClick: (E) => E.stopPropagation(),
                 className: "text-muted hover:text-text p-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0",
-                title: x("table.openOnGitHub"),
-                children: /* @__PURE__ */ t(Be, { size: 12 })
+                title: y("table.openOnGitHub"),
+                children: /* @__PURE__ */ t(Ue, { size: 12 })
               }
             )
           ] }) }),
           /* @__PURE__ */ t("td", { className: "p-3", children: /* @__PURE__ */ t(
             "select",
             {
-              value: N.status,
-              onChange: (j) => n(N.id, j.target.value),
+              value: D.status,
+              onChange: (E) => n(D.id, E.target.value),
               className: "bg-bg border border-border rounded-lg px-2 py-1 text-[11px] text-text font-medium focus:outline-none focus:border-accent cursor-pointer max-w-[180px] truncate",
-              children: s.map((j) => /* @__PURE__ */ t("option", { value: j.name, children: j.name }, j.id))
+              children: s.map((E) => /* @__PURE__ */ t("option", { value: E.name, children: E.name }, E.id))
             }
           ) }),
-          /* @__PURE__ */ t("td", { className: "p-3 text-muted", children: N.repository ? /* @__PURE__ */ t("span", { className: "font-mono text-[11px] truncate block max-w-[160px]", children: N.repository }) : /* @__PURE__ */ t("span", { className: "text-muted/50", children: "-" }) }),
+          /* @__PURE__ */ t("td", { className: "p-3 text-muted", children: D.repository ? /* @__PURE__ */ t("span", { className: "font-mono text-[11px] truncate block max-w-[160px]", children: D.repository }) : /* @__PURE__ */ t("span", { className: "text-muted/50", children: "-" }) }),
           /* @__PURE__ */ t("td", { className: "p-3 text-right", children: /* @__PURE__ */ o("div", { className: "flex items-center justify-end gap-1.5", children: [
-            i == null ? void 0 : i(N),
-            !S && /* @__PURE__ */ t(
+            i == null ? void 0 : i(D),
+            !I && /* @__PURE__ */ t(
               "button",
               {
-                onClick: () => n(N.id, C),
+                onClick: () => n(D.id, N),
                 className: "px-2.5 py-1 bg-surface border border-border hover:bg-border text-text rounded-md text-[11px] font-medium transition-all",
-                children: x("table.complete")
+                children: y("table.complete")
               }
             ),
             /* @__PURE__ */ t(
               "button",
               {
-                onClick: () => d(N),
+                onClick: () => c(D),
                 className: "p-1 rounded text-muted hover:text-red-400 hover:bg-border transition-all",
-                title: x("table.deleteTask"),
-                children: /* @__PURE__ */ t(qe, { size: 13 })
+                title: y("table.deleteTask"),
+                children: /* @__PURE__ */ t(We, { size: 13 })
               }
             )
           ] }) })
-        ] }, N.id);
+        ] }, D.id);
       }) })
     ] }) }),
     /* @__PURE__ */ t(
-      We,
+      Je,
       {
-        isOpen: v !== null,
-        title: x("table.deleteTask"),
-        description: v ? x("table.deleteConfirm", { title: ge(v.title) }) : void 0,
+        isOpen: C !== null,
+        title: y("table.deleteTask"),
+        description: C ? y("table.deleteConfirm", { title: he(C.title) }) : void 0,
         destructive: !0,
-        onCancel: () => d(null),
+        onCancel: () => c(null),
         onConfirm: () => {
-          if (v) {
-            const N = v.id;
-            d(null), l(N);
+          if (C) {
+            const D = C.id;
+            c(null), l(D);
           }
         }
       }
     )
   ] });
 }
-function Kt({
+function Vt({
   isOpen: e,
   onClose: s,
   statusOptions: n,
   initialStatus: l,
-  onSubmit: b
+  onSubmit: g
 }) {
-  var E;
-  const { t: i } = Pe(), [x, v] = f(""), [d, C] = f(""), [N, S] = f(l || (((E = n[0]) == null ? void 0 : E.name) ?? "Todo")), [j, M] = f(!1), [z, L] = f(null);
-  if (me(() => {
+  var P;
+  const { t: i } = Ne(), [y, C] = v(""), [c, N] = v(""), [D, I] = v(l || (((P = n[0]) == null ? void 0 : P.name) ?? "Todo")), [E, S] = v(!1), [z, F] = v(null);
+  if (ce(() => {
     if (l)
-      S(l);
+      I(l);
     else if (n.length > 0) {
-      const k = n.find((P) => P.name.toLowerCase().includes("to do") || P.name.toLowerCase().includes("todo")) || n[0];
-      S(k.name);
+      const w = n.find((T) => T.name.toLowerCase().includes("to do") || T.name.toLowerCase().includes("todo")) || n[0];
+      I(w.name);
     }
-  }, [l, n]), me(() => {
-    const k = (P) => {
-      P.key === "Escape" && e && s();
+  }, [l, n]), ce(() => {
+    const w = (T) => {
+      T.key === "Escape" && e && s();
     };
-    return window.addEventListener("keydown", k), () => window.removeEventListener("keydown", k);
+    return window.addEventListener("keydown", w), () => window.removeEventListener("keydown", w);
   }, [e, s]), !e) return null;
-  const W = async (k) => {
-    if (k.preventDefault(), !!x.trim()) {
-      M(!0), L(null);
+  const K = async (w) => {
+    if (w.preventDefault(), !!y.trim()) {
+      S(!0), F(null);
       try {
-        await b(x.trim(), d.trim(), N), v(""), C(""), s();
-      } catch (P) {
-        L((P == null ? void 0 : P.message) || i("createModal.errorFallback"));
+        await g(y.trim(), c.trim(), D), C(""), N(""), s();
+      } catch (T) {
+        F((T == null ? void 0 : T.message) || i("createModal.errorFallback"));
       } finally {
-        M(!1);
+        S(!1);
       }
     }
   };
   return /* @__PURE__ */ t("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4", children: /* @__PURE__ */ o("div", { className: "w-full max-w-md bg-surface border border-border rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150", children: [
     /* @__PURE__ */ o("div", { className: "flex items-center justify-between px-4 py-3 border-b border-border bg-bg/80", children: [
       /* @__PURE__ */ o("div", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ t(Le, { size: 16, className: "text-accent" }),
+        /* @__PURE__ */ t(Fe, { size: 16, className: "text-accent" }),
         /* @__PURE__ */ t("span", { className: "font-semibold text-sm text-text", children: i("createModal.title") })
       ] }),
       /* @__PURE__ */ t(
@@ -1587,11 +1642,11 @@ function Kt({
         {
           onClick: s,
           className: "text-muted hover:text-text p-1 rounded-md transition-colors",
-          children: /* @__PURE__ */ t(Fe, { size: 15 })
+          children: /* @__PURE__ */ t(qe, { size: 15 })
         }
       )
     ] }),
-    /* @__PURE__ */ o("form", { onSubmit: W, className: "flex flex-col gap-3.5 p-4 text-xs", children: [
+    /* @__PURE__ */ o("form", { onSubmit: K, className: "flex flex-col gap-3.5 p-4 text-xs", children: [
       z && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs", children: z }),
       /* @__PURE__ */ o("div", { className: "flex flex-col gap-1.5", children: [
         /* @__PURE__ */ t("label", { className: "font-medium text-muted", children: i("createModal.titleLabel") }),
@@ -1602,8 +1657,8 @@ function Kt({
             required: !0,
             autoFocus: !0,
             placeholder: i("createModal.titlePlaceholder"),
-            value: x,
-            onChange: (k) => v(k.target.value),
+            value: y,
+            onChange: (w) => C(w.target.value),
             className: "bg-bg border border-border rounded-lg px-3 py-2 text-xs text-text focus:outline-none focus:border-accent transition-colors"
           }
         )
@@ -1615,8 +1670,8 @@ function Kt({
           {
             rows: 3,
             placeholder: i("createModal.bodyPlaceholder"),
-            value: d,
-            onChange: (k) => C(k.target.value),
+            value: c,
+            onChange: (w) => N(w.target.value),
             className: "bg-bg border border-border rounded-lg p-2.5 text-xs text-text focus:outline-none focus:border-accent resize-none transition-colors"
           }
         )
@@ -1626,10 +1681,10 @@ function Kt({
         /* @__PURE__ */ t(
           "select",
           {
-            value: N,
-            onChange: (k) => S(k.target.value),
+            value: D,
+            onChange: (w) => I(w.target.value),
             className: "bg-bg border border-border rounded-lg px-2.5 py-2 text-xs text-text focus:outline-none focus:border-accent cursor-pointer",
-            children: n.map((k) => /* @__PURE__ */ t("option", { value: k.name, children: k.name }, k.id))
+            children: n.map((w) => /* @__PURE__ */ t("option", { value: w.name, children: w.name }, w.id))
           }
         )
       ] }),
@@ -1639,7 +1694,7 @@ function Kt({
           {
             type: "button",
             onClick: s,
-            disabled: j,
+            disabled: E,
             className: "px-3 py-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-surface font-medium transition-all",
             children: i("createModal.cancel")
           }
@@ -1648,11 +1703,11 @@ function Kt({
           "button",
           {
             type: "submit",
-            disabled: j || !x.trim(),
+            disabled: E || !y.trim(),
             className: "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-accent-text hover:opacity-90 font-medium transition-all disabled:opacity-50",
             children: [
-              j && /* @__PURE__ */ t(Se, { size: 13, className: "animate-spin" }),
-              /* @__PURE__ */ t("span", { children: i(j ? "createModal.creating" : "createModal.create") })
+              E && /* @__PURE__ */ t(Me, { size: 13, className: "animate-spin" }),
+              /* @__PURE__ */ t("span", { children: i(E ? "createModal.creating" : "createModal.create") })
             ]
           }
         )
@@ -1660,118 +1715,118 @@ function Kt({
     ] })
   ] }) });
 }
-function Jt(e) {
+function Zt(e) {
   if (!e) return "";
   try {
-    return Ht(e) || e;
+    return Lt(e) || e;
   } catch {
     return e;
   }
 }
-function Qt({
+function ea({
   task: e,
   statusOptions: s,
   onClose: n,
   onMoveStatus: l,
-  onRemoveFromProject: b,
+  onRemoveFromProject: g,
   onIssueDeleted: i,
-  headerActions: x
+  headerActions: y
 }) {
-  const v = ut(), { t: d } = Pe(), [C, N] = f(!1), [S, j] = f(null), [M, z] = f(null), [L, W] = f(null), [E, k] = f([]), [P, g] = f([]), [_, J] = f([]), [D, B] = f(""), [Q, X] = f(!1), [oe, Y] = f(!1), [he, fe] = f(!1), [Ce, pe] = f(!1), [ee, se] = f(!1), [xe, q] = f(null), ie = !!(e != null && e.repository && (e != null && e.number));
-  me(() => {
+  const C = bt(), { t: c } = Ne(), [N, D] = v(!1), [I, E] = v(null), [S, z] = v(null), [F, K] = v(null), [P, w] = v([]), [T, h] = v([]), [G, Y] = v([]), [U, J] = v(""), [V, ee] = v(!1), [p, R] = v(!1), [Q, ne] = v(!1), [ge, de] = v(!1), [oe, ie] = v(!1), [Te, Z] = v(null), te = !!(e != null && e.repository && (e != null && e.number));
+  ce(() => {
     if (!e) return;
-    const h = (I) => {
-      I.key === "Escape" && n();
+    const k = (A) => {
+      A.key === "Escape" && n();
     };
-    return window.addEventListener("keydown", h), () => window.removeEventListener("keydown", h);
-  }, [e, n]), me(() => {
-    z(null), W(null), k([]), g([]), J([]), j(null), q(null), B(""), fe(!1);
+    return window.addEventListener("keydown", k), () => window.removeEventListener("keydown", k);
+  }, [e, n]), ce(() => {
+    z(null), K(null), w([]), h([]), Y([]), E(null), Z(null), J(""), ne(!1);
   }, [e == null ? void 0 : e.id]);
-  const we = Re(
-    async (h, I, ae) => {
-      N(!0), j(null);
+  const ue = He(
+    async (k, A, B) => {
+      D(!0), E(null);
       try {
-        const O = await v.post(
+        const _ = await C.post(
           "/apps/github-projects/api/issue/details",
-          { repository: h, number: I }
+          { repository: k, number: A }
         );
-        if (ae != null && ae()) return;
-        O && O.ok ? (z((O.state || "OPEN").toUpperCase()), typeof O.body == "string" && W(O.body), k(Array.isArray(O.comments) ? O.comments : []), g(Array.isArray(O.labels) ? O.labels : []), J(Array.isArray(O.assignees) ? O.assignees : [])) : j((O == null ? void 0 : O.error) || "Failed to load issue details.");
-      } catch (O) {
-        if (ae != null && ae()) return;
-        j((O == null ? void 0 : O.message) || "Failed to load issue details.");
+        if (B != null && B()) return;
+        _ && _.ok ? (z((_.state || "OPEN").toUpperCase()), typeof _.body == "string" && K(_.body), w(Array.isArray(_.comments) ? _.comments : []), h(Array.isArray(_.labels) ? _.labels : []), Y(Array.isArray(_.assignees) ? _.assignees : [])) : E((_ == null ? void 0 : _.error) || "Failed to load issue details.");
+      } catch (_) {
+        if (B != null && B()) return;
+        E((_ == null ? void 0 : _.message) || "Failed to load issue details.");
       } finally {
-        ae != null && ae() || N(!1);
+        B != null && B() || D(!1);
       }
     },
-    [v]
+    [C]
   );
-  if (me(() => {
+  if (ce(() => {
     if (!e || !e.repository || !e.number) return;
-    let h = !1;
-    return we(e.repository, e.number, () => h), () => {
-      h = !0;
+    let k = !1;
+    return ue(e.repository, e.number, () => k), () => {
+      k = !0;
     };
-  }, [e == null ? void 0 : e.id, e == null ? void 0 : e.repository, e == null ? void 0 : e.number, we]), !e) return null;
-  const ve = ge(e.title), Ne = L !== null ? L : e.body || "", ke = ge(Ne).trim(), ye = Ue(e.status), Ee = at(s), U = M === "CLOSED", ce = s.some((h) => h.name === e.status) ? s : e.status ? [{ id: e.status, name: e.status }, ...s] : s, Me = async (h) => {
-    if (h.preventDefault(), !(!e.repository || !e.number || !D.trim())) {
-      X(!0), q(null);
+  }, [e == null ? void 0 : e.id, e == null ? void 0 : e.repository, e == null ? void 0 : e.number, ue]), !e) return null;
+  const me = he(e.title), xe = F !== null ? F : e.body || "", ve = he(xe).trim(), Ce = Ke(e.status), Pe = ot(s), re = S === "CLOSED", ke = s.some((k) => k.name === e.status) ? s : e.status ? [{ id: e.status, name: e.status }, ...s] : s, De = async (k) => {
+    if (k.preventDefault(), !(!e.repository || !e.number || !U.trim())) {
+      ee(!0), Z(null);
       try {
-        const I = await v.post(
+        const A = await C.post(
           "/apps/github-projects/api/issue/comment",
           {
             repository: e.repository,
             number: e.number,
-            body: D.trim()
+            body: U.trim()
           }
         );
-        I && I.ok ? (B(""), await we(e.repository, e.number)) : q((I == null ? void 0 : I.error) || d("taskDetail.commentError"));
-      } catch (I) {
-        q((I == null ? void 0 : I.message) || d("taskDetail.commentError"));
+        A && A.ok ? (J(""), await ue(e.repository, e.number)) : Z((A == null ? void 0 : A.error) || c("taskDetail.commentError"));
+      } catch (A) {
+        Z((A == null ? void 0 : A.message) || c("taskDetail.commentError"));
       } finally {
-        X(!1);
+        ee(!1);
       }
     }
-  }, V = async () => {
+  }, le = async () => {
     if (!e.repository || !e.number) return;
-    const h = U ? "reopen" : "close";
-    Y(!0), q(null);
+    const k = re ? "reopen" : "close";
+    R(!0), Z(null);
     try {
-      const I = await v.post(
+      const A = await C.post(
         "/apps/github-projects/api/issue/state",
         {
           repository: e.repository,
           number: e.number,
-          action: h
+          action: k
         }
       );
-      I && I.ok ? z((I.state || (h === "close" ? "CLOSED" : "OPEN")).toUpperCase()) : q((I == null ? void 0 : I.error) || d("taskDetail.stateError"));
-    } catch (I) {
-      q((I == null ? void 0 : I.message) || d("taskDetail.stateError"));
+      A && A.ok ? z((A.state || (k === "close" ? "CLOSED" : "OPEN")).toUpperCase()) : Z((A == null ? void 0 : A.error) || c("taskDetail.stateError"));
+    } catch (A) {
+      Z((A == null ? void 0 : A.message) || c("taskDetail.stateError"));
     } finally {
-      Y(!1);
+      R(!1);
     }
-  }, de = () => {
-    pe(!0);
-  }, be = async () => {
+  }, ae = () => {
+    de(!0);
+  }, ye = async () => {
     if (!(!e.repository || !e.number)) {
-      se(!0), q(null);
+      ie(!0), Z(null);
       try {
-        const h = await v.post(
+        const k = await C.post(
           "/apps/github-projects/api/issue/delete",
           {
             repository: e.repository,
             number: e.number
           }
         );
-        h && h.ok ? (i == null || i(e.id), n()) : q((h == null ? void 0 : h.error) || d("taskDetail.deleteError"));
-      } catch (h) {
-        q((h == null ? void 0 : h.message) || d("taskDetail.deleteError"));
+        k && k.ok ? (i == null || i(e.id), n()) : Z((k == null ? void 0 : k.error) || c("taskDetail.deleteError"));
+      } catch (k) {
+        Z((k == null ? void 0 : k.message) || c("taskDetail.deleteError"));
       } finally {
-        se(!1);
+        ie(!1);
       }
     }
-  }, te = /* @__PURE__ */ o(
+  }, pe = /* @__PURE__ */ o(
     "div",
     {
       style: {
@@ -1785,12 +1840,12 @@ function Qt({
         backgroundColor: "rgba(0, 0, 0, 0.68)",
         backdropFilter: "blur(4px)"
       },
-      onClick: (h) => {
-        h.target === h.currentTarget && n();
+      onClick: (k) => {
+        k.target === k.currentTarget && n();
       },
       role: "dialog",
       "aria-modal": "true",
-      "aria-label": ve,
+      "aria-label": me,
       children: [
         /* @__PURE__ */ o(
           "div",
@@ -1819,15 +1874,15 @@ function Qt({
                         e.number ? /* @__PURE__ */ o("span", { className: "text-[11px] font-mono font-semibold text-muted bg-border/60 px-1.5 py-0.5 rounded", children: [
                           "#",
                           e.number
-                        ] }) : /* @__PURE__ */ t("span", { className: "text-[10px] font-mono font-semibold text-muted bg-border px-1.5 py-0.5 rounded uppercase", children: d("taskDetail.badgeDraft") }),
+                        ] }) : /* @__PURE__ */ t("span", { className: "text-[10px] font-mono font-semibold text-muted bg-border px-1.5 py-0.5 rounded uppercase", children: c("taskDetail.badgeDraft") }),
                         e.repository && /* @__PURE__ */ t("span", { className: "text-[11px] font-mono text-muted truncate max-w-[260px]", children: e.repository }),
-                        ie && M && /* @__PURE__ */ o(
+                        te && S && /* @__PURE__ */ o(
                           "span",
                           {
-                            className: `inline-flex items-center gap-1 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${U ? "bg-purple-500/10 text-purple-400 border-purple-500/30" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"}`,
+                            className: `inline-flex items-center gap-1 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border ${re ? "bg-purple-500/10 text-purple-400 border-purple-500/30" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"}`,
                             children: [
-                              U ? /* @__PURE__ */ t(He, { size: 11 }) : /* @__PURE__ */ t(Dt, { size: 11 }),
-                              d(M === "MERGED" ? "taskDetail.badgeMerged" : U ? "taskDetail.badgeClosed" : "taskDetail.badgeOpen")
+                              re ? /* @__PURE__ */ t($e, { size: 11 }) : /* @__PURE__ */ t(jt, { size: 11 }),
+                              c(S === "MERGED" ? "taskDetail.badgeMerged" : re ? "taskDetail.badgeClosed" : "taskDetail.badgeOpen")
                             ]
                           }
                         )
@@ -1837,21 +1892,21 @@ function Qt({
                         {
                           style: { fontSize: "14px", lineHeight: 1.35 },
                           className: "font-semibold text-text break-words",
-                          children: ve
+                          children: me
                         }
                       )
                     ] }),
                     /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 shrink-0", children: [
-                      x,
+                      y,
                       e.url && /* @__PURE__ */ t(
                         "a",
                         {
                           href: e.url,
                           target: "_blank",
                           rel: "noreferrer",
-                          title: d("taskDetail.openOnGitHub"),
+                          title: c("taskDetail.openOnGitHub"),
                           className: "p-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-bg transition-colors",
-                          children: /* @__PURE__ */ t(Be, { size: 14 })
+                          children: /* @__PURE__ */ t(Ue, { size: 14 })
                         }
                       ),
                       /* @__PURE__ */ t(
@@ -1859,9 +1914,9 @@ function Qt({
                         {
                           type: "button",
                           onClick: n,
-                          title: d("taskDetail.close"),
+                          title: c("taskDetail.close"),
                           className: "p-1.5 rounded-lg text-muted hover:text-text hover:bg-bg transition-colors",
-                          children: /* @__PURE__ */ t(Fe, { size: 16 })
+                          children: /* @__PURE__ */ t(qe, { size: 16 })
                         }
                       )
                     ] })
@@ -1875,41 +1930,41 @@ function Qt({
                   className: "flex items-center justify-between gap-3 flex-wrap px-4 py-2 border-b border-border/70 text-xs",
                   children: [
                     /* @__PURE__ */ o("div", { className: "flex items-center gap-2", children: [
-                      /* @__PURE__ */ t("label", { htmlFor: "task-detail-status", className: "text-muted font-medium", children: d("taskDetail.status") }),
+                      /* @__PURE__ */ t("label", { htmlFor: "task-detail-status", className: "text-muted font-medium", children: c("taskDetail.status") }),
                       /* @__PURE__ */ t(
                         "select",
                         {
                           id: "task-detail-status",
                           value: e.status,
-                          onChange: (h) => l(e.id, h.target.value),
+                          onChange: (k) => l(e.id, k.target.value),
                           className: "bg-bg border border-border rounded-lg px-2.5 py-1 text-xs text-text focus:outline-none focus:border-accent cursor-pointer",
-                          children: ce.map((h) => /* @__PURE__ */ t("option", { value: h.name, children: h.name }, h.id))
+                          children: ke.map((k) => /* @__PURE__ */ t("option", { value: k.name, children: k.name }, k.id))
                         }
                       )
                     ] }),
                     /* @__PURE__ */ o("div", { className: "flex items-center gap-2 flex-wrap", children: [
-                      !ye && /* @__PURE__ */ o(
+                      !Ce && /* @__PURE__ */ o(
                         "button",
                         {
                           type: "button",
-                          onClick: () => l(e.id, Ee),
+                          onClick: () => l(e.id, Pe),
                           className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 font-medium transition-colors",
                           children: [
-                            /* @__PURE__ */ t(He, { size: 13 }),
-                            /* @__PURE__ */ t("span", { children: d("table.complete") })
+                            /* @__PURE__ */ t($e, { size: 13 }),
+                            /* @__PURE__ */ t("span", { children: c("table.complete") })
                           ]
                         }
                       ),
-                      ie && /* @__PURE__ */ o(
+                      te && /* @__PURE__ */ o(
                         "button",
                         {
                           type: "button",
-                          onClick: V,
-                          disabled: oe || C,
-                          className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium transition-colors disabled:opacity-50 ${U ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20" : "border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"}`,
+                          onClick: le,
+                          disabled: p || N,
+                          className: `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium transition-colors disabled:opacity-50 ${re ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20" : "border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20"}`,
                           children: [
-                            oe ? /* @__PURE__ */ t(Se, { size: 13, className: "animate-spin" }) : U ? /* @__PURE__ */ t(Pt, { size: 13 }) : /* @__PURE__ */ t(He, { size: 13 }),
-                            /* @__PURE__ */ t("span", { children: d(oe ? U ? "taskDetail.reopeningIssue" : "taskDetail.closingIssue" : U ? "taskDetail.reopenIssue" : "taskDetail.closeIssue") })
+                            p ? /* @__PURE__ */ t(Me, { size: 13, className: "animate-spin" }) : re ? /* @__PURE__ */ t(St, { size: 13 }) : /* @__PURE__ */ t($e, { size: 13 }),
+                            /* @__PURE__ */ t("span", { children: c(p ? re ? "taskDetail.reopeningIssue" : "taskDetail.closingIssue" : re ? "taskDetail.reopenIssue" : "taskDetail.closeIssue") })
                           ]
                         }
                       )
@@ -1929,33 +1984,33 @@ function Qt({
                   },
                   className: "px-4 py-3 flex flex-col gap-4 text-xs",
                   children: [
-                    xe && /* @__PURE__ */ o("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-2", children: [
-                      /* @__PURE__ */ t(et, { size: 14, className: "shrink-0" }),
-                      /* @__PURE__ */ t("span", { children: xe })
+                    Te && /* @__PURE__ */ o("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-2", children: [
+                      /* @__PURE__ */ t(Le, { size: 14, className: "shrink-0" }),
+                      /* @__PURE__ */ t("span", { children: Te })
                     ] }),
-                    ie && (P.length > 0 || _.length > 0) && /* @__PURE__ */ o("div", { className: "flex items-center gap-3 flex-wrap text-[11px]", children: [
-                      P.length > 0 && /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5 flex-wrap", children: P.map((h) => /* @__PURE__ */ t(
+                    te && (T.length > 0 || G.length > 0) && /* @__PURE__ */ o("div", { className: "flex items-center gap-3 flex-wrap text-[11px]", children: [
+                      T.length > 0 && /* @__PURE__ */ t("div", { className: "flex items-center gap-1.5 flex-wrap", children: T.map((k) => /* @__PURE__ */ t(
                         "span",
                         {
                           className: "px-2 py-0.5 rounded-full border border-border bg-bg text-text font-medium",
-                          style: h.color ? {
-                            borderColor: `#${h.color}55`,
-                            backgroundColor: `#${h.color}18`
+                          style: k.color ? {
+                            borderColor: `#${k.color}55`,
+                            backgroundColor: `#${k.color}18`
                           } : void 0,
-                          children: h.name
+                          children: k.name
                         },
-                        h.name
+                        k.name
                       )) }),
-                      _.length > 0 && /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 text-muted", children: [
+                      G.length > 0 && /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 text-muted", children: [
                         /* @__PURE__ */ o("span", { className: "font-medium", children: [
-                          d("taskDetail.assignees"),
+                          c("taskDetail.assignees"),
                           ":"
                         ] }),
-                        /* @__PURE__ */ t("span", { className: "text-text font-mono", children: _.map((h) => `@${h}`).join(", ") })
+                        /* @__PURE__ */ t("span", { className: "text-text font-mono", children: G.map((k) => `@${k}`).join(", ") })
                       ] })
                     ] }),
                     /* @__PURE__ */ o("section", { className: "flex flex-col gap-1.5", children: [
-                      /* @__PURE__ */ t("h3", { className: "text-[11px] font-semibold uppercase tracking-wider text-muted", children: d("taskDetail.description") }),
+                      /* @__PURE__ */ t("h3", { className: "text-[11px] font-semibold uppercase tracking-wider text-muted", children: c("taskDetail.description") }),
                       /* @__PURE__ */ t(
                         "div",
                         {
@@ -1966,18 +2021,18 @@ function Qt({
                             overflowX: "auto"
                           },
                           className: "p-3 rounded-lg border border-border text-text",
-                          children: ke ? /* @__PURE__ */ t(ot, { content: ke }) : /* @__PURE__ */ t("p", { className: "text-muted italic", children: d("taskDetail.noDescription") })
+                          children: ve ? /* @__PURE__ */ t(lt, { content: ve }) : /* @__PURE__ */ t("p", { className: "text-muted italic", children: c("taskDetail.noDescription") })
                         }
                       )
                     ] }),
-                    ie && /* @__PURE__ */ o("section", { className: "flex flex-col gap-3", children: [
+                    te && /* @__PURE__ */ o("section", { className: "flex flex-col gap-3", children: [
                       /* @__PURE__ */ o("div", { className: "flex items-center justify-between", children: [
                         /* @__PURE__ */ o("h3", { className: "text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5", children: [
-                          /* @__PURE__ */ t(Mt, { size: 13 }),
+                          /* @__PURE__ */ t(Et, { size: 13 }),
                           /* @__PURE__ */ o("span", { children: [
-                            d("taskDetail.comments"),
+                            c("taskDetail.comments"),
                             " (",
-                            E.length,
+                            P.length,
                             ")"
                           ] })
                         ] }),
@@ -1985,21 +2040,21 @@ function Qt({
                           "button",
                           {
                             type: "button",
-                            onClick: () => e.repository && e.number && we(e.repository, e.number),
-                            disabled: C,
+                            onClick: () => e.repository && e.number && ue(e.repository, e.number),
+                            disabled: N,
                             className: "inline-flex items-center gap-1 text-[11px] text-muted hover:text-text transition-colors disabled:opacity-50",
                             children: [
-                              /* @__PURE__ */ t(ct, { size: 11, className: C ? "animate-spin" : "" }),
-                              /* @__PURE__ */ t("span", { children: d("app.refreshTasks") })
+                              /* @__PURE__ */ t(mt, { size: 11, className: N ? "animate-spin" : "" }),
+                              /* @__PURE__ */ t("span", { children: c("app.refreshTasks") })
                             ]
                           }
                         )
                       ] }),
-                      S && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400", children: S }),
-                      C && E.length === 0 ? /* @__PURE__ */ o("div", { className: "flex items-center gap-2 text-muted py-3", children: [
-                        /* @__PURE__ */ t(Se, { size: 14, className: "animate-spin" }),
-                        /* @__PURE__ */ t("span", { children: d("taskDetail.loading") })
-                      ] }) : E.length === 0 ? /* @__PURE__ */ t("p", { className: "text-muted italic py-1", children: d("taskDetail.noComments") }) : /* @__PURE__ */ t("div", { className: "flex flex-col gap-2.5", children: E.map((h, I) => /* @__PURE__ */ o(
+                      I && /* @__PURE__ */ t("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400", children: I }),
+                      N && P.length === 0 ? /* @__PURE__ */ o("div", { className: "flex items-center gap-2 text-muted py-3", children: [
+                        /* @__PURE__ */ t(Me, { size: 14, className: "animate-spin" }),
+                        /* @__PURE__ */ t("span", { children: c("taskDetail.loading") })
+                      ] }) : P.length === 0 ? /* @__PURE__ */ t("p", { className: "text-muted italic py-1", children: c("taskDetail.noComments") }) : /* @__PURE__ */ t("div", { className: "flex flex-col gap-2.5", children: P.map((k, A) => /* @__PURE__ */ o(
                         "div",
                         {
                           className: "rounded-lg border border-border bg-bg overflow-hidden",
@@ -2007,24 +2062,24 @@ function Qt({
                             /* @__PURE__ */ o("div", { className: "flex items-center justify-between gap-2 px-3 py-1.5 bg-surface/60 border-b border-border/60 text-[11px]", children: [
                               /* @__PURE__ */ o("span", { className: "font-semibold text-text", children: [
                                 "@",
-                                h.author
+                                k.author
                               ] }),
-                              h.createdAt && /* @__PURE__ */ t("span", { className: "text-muted", children: Jt(h.createdAt) })
+                              k.createdAt && /* @__PURE__ */ t("span", { className: "text-muted", children: Zt(k.createdAt) })
                             ] }),
-                            /* @__PURE__ */ t("div", { className: "p-3 text-text leading-relaxed", children: /* @__PURE__ */ t(ot, { content: ge(h.body) }) })
+                            /* @__PURE__ */ t("div", { className: "p-3 text-text leading-relaxed", children: /* @__PURE__ */ t(lt, { content: he(k.body) }) })
                           ]
                         },
-                        h.id || `${h.author}-${h.createdAt}-${I}`
+                        k.id || `${k.author}-${k.createdAt}-${A}`
                       )) }),
-                      /* @__PURE__ */ o("form", { onSubmit: Me, className: "flex flex-col gap-2 pt-1", children: [
+                      /* @__PURE__ */ o("form", { onSubmit: De, className: "flex flex-col gap-2 pt-1", children: [
                         /* @__PURE__ */ t(
                           "textarea",
                           {
                             rows: 3,
-                            placeholder: d("taskDetail.addCommentPlaceholder"),
-                            value: D,
-                            onChange: (h) => B(h.target.value),
-                            disabled: Q,
+                            placeholder: c("taskDetail.addCommentPlaceholder"),
+                            value: U,
+                            onChange: (k) => J(k.target.value),
+                            disabled: V,
                             className: "bg-bg border border-border rounded-lg p-2.5 text-xs text-text focus:outline-none focus:border-accent resize-y transition-colors disabled:opacity-60"
                           }
                         ),
@@ -2032,11 +2087,11 @@ function Qt({
                           "button",
                           {
                             type: "submit",
-                            disabled: Q || !D.trim(),
+                            disabled: V || !U.trim(),
                             className: "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-accent-text hover:opacity-90 font-medium transition-all disabled:opacity-50",
                             children: [
-                              Q ? /* @__PURE__ */ t(Se, { size: 13, className: "animate-spin" }) : /* @__PURE__ */ t(Tt, { size: 13 }),
-                              /* @__PURE__ */ t("span", { children: d(Q ? "taskDetail.posting" : "taskDetail.comment") })
+                              V ? /* @__PURE__ */ t(Me, { size: 13, className: "animate-spin" }) : /* @__PURE__ */ t(At, { size: 13 }),
+                              /* @__PURE__ */ t("span", { children: c(V ? "taskDetail.posting" : "taskDetail.comment") })
                             ]
                           }
                         ) })
@@ -2051,12 +2106,12 @@ function Qt({
                   style: { flexShrink: 0, backgroundColor: "var(--bg, #16161c)" },
                   className: "px-4 py-2.5 border-t border-border flex flex-col gap-2 text-xs",
                   children: [
-                    ie && he && /* @__PURE__ */ o("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-between gap-3 flex-wrap", children: [
+                    te && Q && /* @__PURE__ */ o("div", { className: "p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-between gap-3 flex-wrap", children: [
                       /* @__PURE__ */ o("div", { className: "flex items-center gap-2 text-red-400", children: [
-                        /* @__PURE__ */ t(et, { size: 14, className: "shrink-0" }),
-                        /* @__PURE__ */ t("span", { children: d("taskDetail.deleteIssueConfirm", {
+                        /* @__PURE__ */ t(Le, { size: 14, className: "shrink-0" }),
+                        /* @__PURE__ */ t("span", { children: c("taskDetail.deleteIssueConfirm", {
                           number: e.number ?? "",
-                          title: ve
+                          title: me
                         }) })
                       ] }),
                       /* @__PURE__ */ o("div", { className: "flex items-center gap-2 shrink-0", children: [
@@ -2064,22 +2119,22 @@ function Qt({
                           "button",
                           {
                             type: "button",
-                            onClick: () => fe(!1),
-                            disabled: ee,
+                            onClick: () => ne(!1),
+                            disabled: oe,
                             className: "px-2.5 py-1 rounded-md border border-border text-muted hover:text-text bg-surface transition-colors",
-                            children: d("createModal.cancel")
+                            children: c("createModal.cancel")
                           }
                         ),
                         /* @__PURE__ */ o(
                           "button",
                           {
                             type: "button",
-                            onClick: be,
-                            disabled: ee,
+                            onClick: ye,
+                            disabled: oe,
                             className: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-600 text-white hover:bg-red-500 font-medium transition-colors disabled:opacity-50",
                             children: [
-                              ee && /* @__PURE__ */ t(Se, { size: 12, className: "animate-spin" }),
-                              /* @__PURE__ */ t("span", { children: d("taskDetail.deleteIssueOnGitHub") })
+                              oe && /* @__PURE__ */ t(Me, { size: 12, className: "animate-spin" }),
+                              /* @__PURE__ */ t("span", { children: c("taskDetail.deleteIssueOnGitHub") })
                             ]
                           }
                         )
@@ -2091,23 +2146,23 @@ function Qt({
                           "button",
                           {
                             type: "button",
-                            onClick: de,
+                            onClick: ae,
                             className: "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-surface font-medium transition-colors",
                             children: [
-                              /* @__PURE__ */ t(jt, { size: 13 }),
-                              /* @__PURE__ */ t("span", { children: d("taskDetail.removeFromProject") })
+                              /* @__PURE__ */ t(It, { size: 13 }),
+                              /* @__PURE__ */ t("span", { children: c("taskDetail.removeFromProject") })
                             ]
                           }
                         ),
-                        ie && !he && /* @__PURE__ */ o(
+                        te && !Q && /* @__PURE__ */ o(
                           "button",
                           {
                             type: "button",
-                            onClick: () => fe(!0),
+                            onClick: () => ne(!0),
                             className: "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 font-medium transition-colors",
                             children: [
-                              /* @__PURE__ */ t(qe, { size: 13 }),
-                              /* @__PURE__ */ t("span", { children: d("taskDetail.deleteIssueOnGitHub") })
+                              /* @__PURE__ */ t(We, { size: 13 }),
+                              /* @__PURE__ */ t("span", { children: c("taskDetail.deleteIssueOnGitHub") })
                             ]
                           }
                         )
@@ -2118,7 +2173,7 @@ function Qt({
                           type: "button",
                           onClick: n,
                           className: "px-3 py-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-surface font-medium transition-colors",
-                          children: d("taskDetail.close")
+                          children: c("taskDetail.close")
                         }
                       )
                     ] })
@@ -2129,63 +2184,63 @@ function Qt({
           }
         ),
         /* @__PURE__ */ t(
-          We,
+          Je,
           {
-            isOpen: Ce,
-            title: d("taskDetail.removeFromProject"),
-            description: d("taskCard.deleteConfirm", { title: ve }),
+            isOpen: ge,
+            title: c("taskDetail.removeFromProject"),
+            description: c("taskCard.deleteConfirm", { title: me }),
             destructive: !0,
-            onCancel: () => pe(!1),
+            onCancel: () => de(!1),
             onConfirm: () => {
-              pe(!1), b(e.id), n();
+              de(!1), g(e.id), n();
             }
           }
         )
       ]
     }
   );
-  return typeof document < "u" ? tt(te, document.body) : te;
+  return typeof document < "u" ? nt(pe, document.body) : pe;
 }
-const Xt = 3e3, Yt = 240;
-function pt(e) {
+const ta = 3e3, aa = 240;
+function ft(e) {
   if (!e) return null;
-  const { owner: s, projectTitle: n, projectNumber: l } = e, b = [];
-  s && b.push(s), n && b.push(n);
-  let i = b.join(" / ");
+  const { owner: s, projectTitle: n, projectNumber: l } = e, g = [];
+  s && g.push(s), n && g.push(n);
+  let i = g.join(" / ");
   return l && l > 0 && (i = i ? `${i} (#${l})` : `#${l}`), i || null;
 }
-function bt(e, s) {
-  const n = ge(e).trim();
+function ht(e, s) {
+  const n = he(e).trim();
   return n ? n.length <= s ? n : `${n.slice(0, s).trimEnd()}
 
 [... truncated after ${s} characters]` : null;
 }
-function Vt(e, s) {
-  const n = ge(e.title).trim() || "(Untitled)", l = e.number ? `#${e.number}` : "DRAFT", b = [`Task: ${n} (${l})`], i = pt(s);
-  i && b.push(`Project: ${i}`), e.repository && b.push(`Repository: ${e.repository}`), e.status && b.push(`Status: ${e.status}`), e.type && b.push(`Type: ${e.type}`), e.url && b.push(`URL: ${e.url}`);
-  const x = bt(e.body, Xt);
-  return x && b.push("", "Description:", x), b.join(`
+function ra(e, s) {
+  const n = he(e.title).trim() || "(Untitled)", l = e.number ? `#${e.number}` : "DRAFT", g = [`Task: ${n} (${l})`], i = ft(s);
+  i && g.push(`Project: ${i}`), e.repository && g.push(`Repository: ${e.repository}`), e.status && g.push(`Status: ${e.status}`), e.type && g.push(`Type: ${e.type}`), e.url && g.push(`URL: ${e.url}`);
+  const y = ht(e.body, ta);
+  return y && g.push("", "Description:", y), g.join(`
 `);
 }
-function Zt(e, s, n) {
-  const l = [`Column: ${e} (${s.length} tasks)`], b = pt(n);
-  return b && l.push(`Project: ${b}`), l.push("", "Tasks:"), s.forEach((i, x) => {
-    const v = ge(i.title).trim() || "(Untitled)", C = [i.number ? `#${i.number}` : "DRAFT"];
-    i.repository && C.push(i.repository), i.type && C.push(i.type);
-    let N = `${x + 1}. ${v} [${C.join(" · ")}]`;
-    i.url && (N += `
+function na(e, s, n) {
+  const l = [`Column: ${e} (${s.length} tasks)`], g = ft(n);
+  return g && l.push(`Project: ${g}`), l.push("", "Tasks:"), s.forEach((i, y) => {
+    const C = he(i.title).trim() || "(Untitled)", N = [i.number ? `#${i.number}` : "DRAFT"];
+    i.repository && N.push(i.repository), i.type && N.push(i.type);
+    let D = `${y + 1}. ${C} [${N.join(" · ")}]`;
+    i.url && (D += `
    URL: ${i.url}`);
-    const S = bt(i.body, Yt);
-    if (S) {
-      const j = S.replace(/\s+/g, " ");
-      N += `
-   Summary: ${j}`;
+    const I = ht(i.body, aa);
+    if (I) {
+      const E = I.replace(/\s+/g, " ");
+      D += `
+   Summary: ${E}`;
     }
-    l.push(N);
+    l.push(D);
   }), l.join(`
 `);
 }
-const Oe = {
+const Be = {
   en: {
     askTask: (e) => `Regarding this GitHub Project task:
 
@@ -2304,140 +2359,140 @@ ${s}
 `
   }
 };
-function ea(e, s, n = "en") {
-  const l = Vt(e, s), b = Oe[n] || Oe.en, i = e.type === "PULL_REQUEST";
+function oa(e, s, n = "en") {
+  const l = ra(e, s), g = Be[n] || Be.en, i = e.type === "PULL_REQUEST";
   return [
     {
       id: "ask-agent",
-      label: F("agentMenu.askAgent", void 0, n),
-      description: F("agentMenu.askAgentDesc", void 0, n),
+      label: O("agentMenu.askAgent", void 0, n),
+      description: O("agentMenu.askAgentDesc", void 0, n),
       autoSend: !1,
-      message: b.askTask(l)
+      message: g.askTask(l)
     },
     {
       id: "create-plan",
-      label: F("agentMenu.createPlan", void 0, n),
-      description: F("agentMenu.createPlanDesc", void 0, n),
+      label: O("agentMenu.createPlan", void 0, n),
+      description: O("agentMenu.createPlanDesc", void 0, n),
       autoSend: !0,
-      message: b.createPlan(l)
+      message: g.createPlan(l)
     },
     {
       id: "work-new-branch",
-      label: F("agentMenu.workNewBranch", void 0, n),
-      description: F("agentMenu.workNewBranchDesc", void 0, n),
+      label: O("agentMenu.workNewBranch", void 0, n),
+      description: O("agentMenu.workNewBranchDesc", void 0, n),
       autoSend: !0,
-      message: b.workNewBranch(l)
+      message: g.workNewBranch(l)
     },
     {
       id: "assign-project-manager",
-      label: F("agentMenu.assignProjectManager", void 0, n),
-      description: F("agentMenu.assignProjectManagerDesc", void 0, n),
+      label: O("agentMenu.assignProjectManager", void 0, n),
+      description: O("agentMenu.assignProjectManagerDesc", void 0, n),
       agent: "project-manager",
       autoSend: !0,
-      message: b.assignProjectManager(l)
+      message: g.assignProjectManager(l)
     },
     {
       id: "break-subtasks",
-      label: F("agentMenu.breakSubtasks", void 0, n),
-      description: F("agentMenu.breakSubtasksDesc", void 0, n),
+      label: O("agentMenu.breakSubtasks", void 0, n),
+      description: O("agentMenu.breakSubtasksDesc", void 0, n),
       autoSend: !0,
-      message: b.breakSubtasks(l)
+      message: g.breakSubtasks(l)
     },
     i ? {
       id: "review-pr",
-      label: F("agentMenu.reviewPr", void 0, n),
-      description: F("agentMenu.reviewPrDesc", void 0, n),
+      label: O("agentMenu.reviewPr", void 0, n),
+      description: O("agentMenu.reviewPrDesc", void 0, n),
       autoSend: !0,
-      message: b.reviewPr(l)
+      message: g.reviewPr(l)
     } : {
       id: "investigate-code",
-      label: F("agentMenu.investigateCode", void 0, n),
-      description: F("agentMenu.investigateCodeDesc", void 0, n),
+      label: O("agentMenu.investigateCode", void 0, n),
+      description: O("agentMenu.investigateCodeDesc", void 0, n),
       autoSend: !0,
-      message: b.investigateCode(l)
+      message: g.investigateCode(l)
     }
   ];
 }
-function ta(e, s, n, l = "en") {
-  const b = Zt(e, s, n), i = Oe[l] || Oe.en;
+function sa(e, s, n, l = "en") {
+  const g = na(e, s, n), i = Be[l] || Be.en;
   return [
     {
       id: "run-parallel-subagents",
-      label: F("agentMenu.runParallelSubagents", void 0, l),
-      description: F("agentMenu.runParallelSubagentsDesc", void 0, l),
+      label: O("agentMenu.runParallelSubagents", void 0, l),
+      description: O("agentMenu.runParallelSubagentsDesc", void 0, l),
       autoSend: !0,
-      message: i.runParallelSubagents(e, s.length, b)
+      message: i.runParallelSubagents(e, s.length, g)
     },
     {
       id: "plan-prioritize-column",
-      label: F("agentMenu.planPrioritizeColumn", void 0, l),
-      description: F("agentMenu.planPrioritizeColumnDesc", void 0, l),
+      label: O("agentMenu.planPrioritizeColumn", void 0, l),
+      description: O("agentMenu.planPrioritizeColumnDesc", void 0, l),
       agent: "project-manager",
       autoSend: !0,
-      message: i.planPrioritizeColumn(e, b)
+      message: i.planPrioritizeColumn(e, g)
     },
     {
       id: "summarize-column",
-      label: F("agentMenu.summarizeColumn", void 0, l),
-      description: F("agentMenu.summarizeColumnDesc", void 0, l),
+      label: O("agentMenu.summarizeColumn", void 0, l),
+      description: O("agentMenu.summarizeColumnDesc", void 0, l),
       autoSend: !0,
-      message: i.summarizeColumn(e, b)
+      message: i.summarizeColumn(e, g)
     },
     {
       id: "ask-column",
-      label: F("agentMenu.askColumn", void 0, l),
-      description: F("agentMenu.askColumnDesc", void 0, l),
+      label: O("agentMenu.askColumn", void 0, l),
+      description: O("agentMenu.askColumnDesc", void 0, l),
       autoSend: !1,
-      message: i.askColumn(e, b)
+      message: i.askColumn(e, g)
     }
   ];
 }
-const aa = 272, ra = 6;
-function gt({
+const ia = 272, la = 6;
+function xt({
   headerTitle: e,
   headerSubtitle: s,
   triggerTooltip: n,
   actions: l,
-  className: b,
+  className: g,
   size: i,
-  disabled: x = !1
+  disabled: y = !1
 }) {
-  const { openChat: v } = $t(), [d, C] = f(!1), N = $e(null), S = (M) => {
-    M.stopPropagation(), M.preventDefault(), !x && C((z) => !z);
-  }, j = (M, z) => {
-    M.stopPropagation(), M.preventDefault(), C(!1), v({
+  const { openChat: C } = Ft(), [c, N] = v(!1), D = Ie(null), I = (S) => {
+    S.stopPropagation(), S.preventDefault(), !y && N((z) => !z);
+  }, E = (S, z) => {
+    S.stopPropagation(), S.preventDefault(), N(!1), C({
       agent: z.agent,
       message: z.message,
       autoSend: z.autoSend
     });
   };
-  return /* @__PURE__ */ o(lt, { children: [
+  return /* @__PURE__ */ o(ut, { children: [
     /* @__PURE__ */ t(
       "button",
       {
-        ref: N,
+        ref: D,
         type: "button",
-        disabled: x,
-        onClick: S,
-        onMouseDown: (M) => M.stopPropagation(),
+        disabled: y,
+        onClick: I,
+        onMouseDown: (S) => S.stopPropagation(),
         title: n,
         "aria-label": n,
-        "aria-expanded": d,
+        "aria-expanded": c,
         "aria-haspopup": "menu",
-        className: b || "p-1 rounded hover:bg-border text-muted hover:text-accent transition-all disabled:opacity-30 disabled:cursor-not-allowed",
-        children: /* @__PURE__ */ t(nt, { size: i ?? 12 })
+        className: g || "p-1 rounded hover:bg-border text-muted hover:text-accent transition-all disabled:opacity-30 disabled:cursor-not-allowed",
+        children: /* @__PURE__ */ t(it, { size: i ?? 12 })
       }
     ),
     /* @__PURE__ */ o(
-      _e,
+      Oe,
       {
-        isOpen: d,
-        anchorRef: N,
-        onClose: () => C(!1),
+        isOpen: c,
+        anchorRef: D,
+        onClose: () => N(!1),
         align: "right",
         preferredPlacement: "bottom",
-        offset: ra,
-        width: aa,
+        offset: la,
+        width: ia,
         role: "menu",
         className: "rounded-xl select-none",
         children: [
@@ -2448,97 +2503,97 @@ function gt({
               className: "flex items-center justify-between gap-2 px-3 py-2 border-b border-border/60",
               children: [
                 /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 min-w-0", children: [
-                  /* @__PURE__ */ t(nt, { size: 13, className: "text-accent shrink-0" }),
+                  /* @__PURE__ */ t(it, { size: 13, className: "text-accent shrink-0" }),
                   /* @__PURE__ */ t("span", { className: "font-semibold text-[11px] text-text truncate", children: e })
                 ] }),
                 s && /* @__PURE__ */ t("span", { className: "text-[10px] font-medium text-muted shrink-0 px-1.5 py-0.5 rounded bg-border/60", children: s })
               ]
             }
           ),
-          /* @__PURE__ */ t("div", { className: "max-h-80 overflow-y-auto py-1", children: l.map((M) => /* @__PURE__ */ o(
+          /* @__PURE__ */ t("div", { className: "max-h-80 overflow-y-auto py-1", children: l.map((S) => /* @__PURE__ */ o(
             "button",
             {
               type: "button",
               role: "menuitem",
-              onClick: (z) => j(z, M),
+              onClick: (z) => E(z, S),
               className: "w-full text-left px-3 py-2 hover:bg-border/70 transition-colors flex flex-col gap-0.5",
               children: [
                 /* @__PURE__ */ o("div", { className: "flex items-center justify-between gap-2", children: [
-                  /* @__PURE__ */ t("span", { className: "font-medium text-xs text-text leading-tight", children: M.label }),
-                  M.agent && /* @__PURE__ */ t("span", { className: "text-[9px] font-mono px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0", children: M.agent })
+                  /* @__PURE__ */ t("span", { className: "font-medium text-xs text-text leading-tight", children: S.label }),
+                  S.agent && /* @__PURE__ */ t("span", { className: "text-[9px] font-mono px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0", children: S.agent })
                 ] }),
-                /* @__PURE__ */ t("span", { className: "text-[10px] text-muted leading-snug", children: M.description })
+                /* @__PURE__ */ t("span", { className: "text-[10px] text-muted leading-snug", children: S.description })
               ]
             },
-            M.id
+            S.id
           )) })
         ]
       }
     )
   ] });
 }
-function Ve({
+function at({
   task: e,
   projectTitle: s,
   projectNumber: n,
   owner: l,
-  className: b,
+  className: g,
   size: i
 }) {
-  const { locale: x, t: v } = Pe(), d = le(
-    () => ea(
+  const { locale: y, t: C } = Ne(), c = be(
+    () => oa(
       e,
       { projectTitle: s, projectNumber: n, owner: l },
-      x
+      y
     ),
-    [e, s, n, l, x]
+    [e, s, n, l, y]
   );
   return /* @__PURE__ */ t(
-    gt,
+    xt,
     {
-      headerTitle: v("agentMenu.taskHeader"),
-      headerSubtitle: e.number ? `#${e.number}` : v("taskCard.draft"),
-      triggerTooltip: v("agentMenu.taskTriggerTooltip"),
-      actions: d,
-      className: b,
+      headerTitle: C("agentMenu.taskHeader"),
+      headerSubtitle: e.number ? `#${e.number}` : C("taskCard.draft"),
+      triggerTooltip: C("agentMenu.taskTriggerTooltip"),
+      actions: c,
+      className: g,
       size: i
     }
   );
 }
-function na({
+function ca({
   columnName: e,
   tasks: s,
   projectTitle: n,
   projectNumber: l,
-  owner: b,
+  owner: g,
   className: i,
-  size: x
+  size: y
 }) {
-  const { locale: v, t: d } = Pe(), C = le(
-    () => ta(
+  const { locale: C, t: c } = Ne(), N = be(
+    () => sa(
       e,
       s,
-      { projectTitle: n, projectNumber: l, owner: b },
-      v
+      { projectTitle: n, projectNumber: l, owner: g },
+      C
     ),
-    [e, s, n, l, b, v]
+    [e, s, n, l, g, C]
   );
   if (s.length === 0)
     return null;
-  const N = s.length === 1 ? d("agentMenu.columnTaskCountSingular") : d("agentMenu.columnTaskCount", { count: s.length });
+  const D = s.length === 1 ? c("agentMenu.columnTaskCountSingular") : c("agentMenu.columnTaskCount", { count: s.length });
   return /* @__PURE__ */ t(
-    gt,
+    xt,
     {
-      headerTitle: d("agentMenu.columnHeader", { column: e }),
-      headerSubtitle: N,
-      triggerTooltip: d("agentMenu.columnTriggerTooltip", { column: e }),
-      actions: C,
+      headerTitle: c("agentMenu.columnHeader", { column: e }),
+      headerSubtitle: D,
+      triggerTooltip: c("agentMenu.columnTriggerTooltip", { column: e }),
+      actions: N,
       className: i,
-      size: x
+      size: y
     }
   );
 }
-function oa({ count: e = 3 }) {
+function da({ count: e = 3 }) {
   return /* @__PURE__ */ t("div", { className: "flex items-start gap-3 w-full overflow-x-hidden animate-pulse", children: Array.from({ length: e }).map((s, n) => /* @__PURE__ */ o(
     "div",
     {
@@ -2579,7 +2634,7 @@ function oa({ count: e = 3 }) {
     n
   )) });
 }
-const st = "", Ze = 0, it = [
+const ct = "", rt = 0, dt = [
   "backlog",
   "to do",
   "todo",
@@ -2592,268 +2647,273 @@ const st = "", Ze = 0, it = [
   "completed",
   "freeze"
 ];
-function ma() {
-  const e = ut(), s = dt(), { t: n } = Pe(), [l, b] = f(() => {
+function ha() {
+  const e = bt(), s = pt(), { t: n } = Ne(), [l, g] = v(() => {
     try {
-      return localStorage.getItem("kiro_gh_owner") || st;
+      return localStorage.getItem("kiro_gh_owner") || ct;
     } catch {
-      return st;
+      return ct;
     }
-  }), [i, x] = f(() => {
+  }), [i, y] = v(() => {
     try {
-      const r = localStorage.getItem("kiro_gh_project_num"), c = r ? parseInt(r, 10) : Ze;
-      return Number.isFinite(c) && c > 0 ? c : Ze;
+      const r = localStorage.getItem("kiro_gh_project_num"), b = r ? parseInt(r, 10) : rt;
+      return Number.isFinite(b) && b > 0 ? b : rt;
     } catch {
-      return Ze;
+      return rt;
     }
-  }), [v, d] = f(() => {
+  }), [C, c] = v(() => {
     try {
       return localStorage.getItem("kiro_gh_subview") || "board";
     } catch {
       return "board";
     }
-  }), [C, N] = f(() => {
+  }), [N, D] = v(() => {
     try {
       return localStorage.getItem("kiro_gh_col_count") || "all";
     } catch {
       return "all";
     }
-  }), [S, j] = f(0), [M, z] = f([]), [L, W] = f(""), [E, k] = f([]), [P, g] = f([]), [_, J] = f("GitHub Projects"), [D, B] = f(""), [Q, X] = f(!0), [oe, Y] = f(null), [he, fe] = f(!1), [Ce, pe] = f(), [ee, se] = f(null), [xe, q] = f([]);
-  me(() => {
+  }), [I, E] = v(0), [S, z] = v([]), [F, K] = v(""), [P, w] = v([]), [T, h] = v([]), [G, Y] = v("GitHub Projects"), [U, J] = v(""), [V, ee] = v(!0), [p, R] = v(null), [Q, ne] = v(!1), [ge, de] = v(0), [oe, ie] = v(!1), [Te, Z] = v(), [te, ue] = v(null), [me, xe] = v([]);
+  ce(() => {
     if (!l || i <= 0) {
-      q([]);
+      xe([]);
       return;
     }
     try {
       const r = localStorage.getItem(`kiro_gh_hidden_${l}_${i}`);
-      q(r ? JSON.parse(r) : []);
+      xe(r ? JSON.parse(r) : []);
     } catch {
-      q([]);
+      xe([]);
     }
   }, [l, i]);
-  const ie = (r) => {
-    if (q(r), !(!l || i <= 0))
+  const ve = (r) => {
+    if (xe(r), !(!l || i <= 0))
       try {
         localStorage.setItem(`kiro_gh_hidden_${l}_${i}`, JSON.stringify(r));
       } catch {
       }
-  }, we = (r) => {
-    const c = xe.includes(r);
-    ie(
-      c ? xe.filter((u) => u !== r) : [...xe, r]
+  }, Ce = (r) => {
+    const b = me.includes(r);
+    ve(
+      b ? me.filter((u) => u !== r) : [...me, r]
     );
-  }, ve = () => {
-    ie([]);
-  }, Ne = le(
-    () => ee ? E.find((r) => r.id === ee) ?? null : null,
-    [ee, E]
+  }, Pe = () => {
+    ve([]);
+  }, re = be(
+    () => te ? P.find((r) => r.id === te) ?? null : null,
+    [te, P]
   ), ke = (r) => {
-    x(r);
+    y(r);
     try {
       localStorage.setItem("kiro_gh_project_num", String(r));
     } catch {
     }
-    const c = M.find((u) => u.number === r);
-    c && J(c.title);
-  }, ye = (r) => {
-    d(r);
+    const b = S.find((u) => u.number === r);
+    b && Y(b.title);
+  }, De = (r) => {
+    c(r);
     try {
       localStorage.setItem("kiro_gh_subview", r);
     } catch {
     }
-  }, Ee = (r) => {
-    N(r);
+  }, le = (r) => {
+    D(r);
     try {
       localStorage.setItem("kiro_gh_col_count", r);
     } catch {
     }
-  }, [U, ce] = f(l);
-  me(() => {
+  }, [ae, ye] = v(l);
+  ce(() => {
     const r = l.trim();
     if (!r) {
-      ce("");
+      ye("");
       return;
     }
-    const c = setTimeout(() => {
-      ce(r);
+    const b = setTimeout(() => {
+      ye(r);
       try {
         localStorage.setItem("kiro_gh_owner", r);
       } catch {
       }
     }, 350);
-    return () => clearTimeout(c);
+    return () => clearTimeout(b);
   }, [l]);
-  const Me = Re(async () => {
+  const pe = He(async () => {
     try {
-      const r = await e.get(`/apps/github-projects/api/projects?owner=${encodeURIComponent(U)}`);
+      const r = await e.get(`/apps/github-projects/api/projects?owner=${encodeURIComponent(ae)}`);
       if (r && r.ok && Array.isArray(r.projects)) {
-        if (z(r.projects), !U && (r != null && r.owner)) {
-          b(r.owner), ce(r.owner);
+        if (z(r.projects), !ae && (r != null && r.owner)) {
+          g(r.owner), ye(r.owner);
           try {
             localStorage.setItem("kiro_gh_owner", r.owner);
           } catch {
           }
         }
-        const c = r.projects.find((u) => u.number === i);
-        if (c)
-          J(c.title), c.url && B(c.url);
+        const b = r.projects.find((u) => u.number === i);
+        if (b)
+          Y(b.title), b.url && J(b.url);
         else {
           const u = r.projects[0];
-          u ? (x(u.number), J(u.title), u.url && B(u.url)) : (B(""), J(n("app.noProjectsFound")));
+          u ? (y(u.number), Y(u.title), u.url && J(u.url)) : (J(""), Y(n("app.noProjectsFound")));
         }
       }
     } catch (r) {
       console.warn("Error listing available projects:", r);
     }
-  }, [e, U, i, n]), V = Re(
-    (r, c, u) => {
-      if (!c || u <= 0) return r;
+  }, [e, ae, i, n]), k = He(
+    (r, b, u) => {
+      if (!b || u <= 0) return r;
       try {
-        const T = localStorage.getItem(`kiro_gh_order_${c}_${u}`);
-        if (!T) return r;
-        const p = JSON.parse(T);
-        if (!Array.isArray(p) || p.length === 0) return r;
-        const w = new Map(p.map((A, R) => [A, R]));
-        return [...r].sort((A, R) => {
-          const Z = w.has(A.id) ? w.get(A.id) : Number.MAX_SAFE_INTEGER, a = w.has(R.id) ? w.get(R.id) : Number.MAX_SAFE_INTEGER;
-          return Z - a;
+        const d = localStorage.getItem(`kiro_gh_order_${b}_${u}`);
+        if (!d) return r;
+        const f = JSON.parse(d);
+        if (!Array.isArray(f) || f.length === 0) return r;
+        const M = new Map(f.map((H, a) => [H, a]));
+        return [...r].sort((H, a) => {
+          const m = M.has(H.id) ? M.get(H.id) : Number.MAX_SAFE_INTEGER, x = M.has(a.id) ? M.get(a.id) : Number.MAX_SAFE_INTEGER;
+          return m - x;
         });
       } catch {
         return r;
       }
     },
     []
-  ), de = Re(
+  ), A = He(
     (r) => {
       if (!(!l || i <= 0))
         try {
           localStorage.setItem(
             `kiro_gh_order_${l}_${i}`,
-            JSON.stringify(r.map((c) => c.id))
+            JSON.stringify(r.map((b) => b.id))
           );
         } catch {
         }
     },
     [l, i]
-  ), be = Re(async () => {
-    var r;
-    X(!0), Y(null);
+  ), B = He(async (r) => {
+    var u;
+    const b = !!(r != null && r.silent);
+    b || (ee(!0), R(null));
     try {
-      const c = await e.post("/apps/github-projects/api/tasks", {
-        owner: U,
+      const d = await e.post("/apps/github-projects/api/tasks", {
+        owner: ae,
         project_number: i,
         limit: 300
       });
-      if (c && c.ok && Array.isArray(c.tasks)) {
-        if (!U && (c != null && c.owner)) {
-          b(c.owner), ce(c.owner);
+      if (d && d.ok && Array.isArray(d.tasks)) {
+        if (!ae && (d != null && d.owner)) {
+          g(d.owner), ye(d.owner);
           try {
-            localStorage.setItem("kiro_gh_owner", c.owner);
+            localStorage.setItem("kiro_gh_owner", d.owner);
           } catch {
           }
         }
-        const u = (c == null ? void 0 : c.owner) || U, T = i > 0 ? i : ((r = c.project) == null ? void 0 : r.number) ?? i;
-        if (k(V(c.tasks, u, T)), c.project) {
-          c.project.title && J(c.project.title), c.project.url && B(c.project.url), i <= 0 && c.project.number && x(c.project.number);
-          const p = Array.isArray(c.project.status_fields) ? c.project.status_fields : [], w = p.find((A) => {
-            var R, Z;
-            return ((R = A.name) == null ? void 0 : R.toLowerCase()) === "status" && ((Z = A.options) == null ? void 0 : Z.length) > 0;
-          }) || p.find((A) => {
-            var R;
-            return ((R = A.name) == null ? void 0 : R.toLowerCase()) === "status";
-          }) || p.find((A) => {
-            var R;
-            return ((R = A.options) == null ? void 0 : R.length) > 0;
+        const f = (d == null ? void 0 : d.owner) || ae, M = i > 0 ? i : ((u = d.project) == null ? void 0 : u.number) ?? i;
+        if (w(k(d.tasks, f, M)), ne(!!d.truncated), de(typeof d.total_count == "number" ? d.total_count : d.tasks.length), b && R(null), d.project) {
+          d.project.title && Y(d.project.title), d.project.url && J(d.project.url), i <= 0 && d.project.number && y(d.project.number);
+          const H = Array.isArray(d.project.status_fields) ? d.project.status_fields : [], a = H.find((m) => {
+            var x, j;
+            return ((x = m.name) == null ? void 0 : x.toLowerCase()) === "status" && ((j = m.options) == null ? void 0 : j.length) > 0;
+          }) || H.find((m) => {
+            var x;
+            return ((x = m.name) == null ? void 0 : x.toLowerCase()) === "status";
+          }) || H.find((m) => {
+            var x;
+            return ((x = m.options) == null ? void 0 : x.length) > 0;
           });
-          w && Array.isArray(w.options) && w.options.length > 0 && g(w.options);
+          a && Array.isArray(a.options) && a.options.length > 0 && h(a.options);
         } else
-          g([]);
-      } else
-        Y((c == null ? void 0 : c.error) || n("app.noTasksFound"));
-    } catch (c) {
-      Y((c == null ? void 0 : c.message) || n("app.backendError"));
+          h([]);
+      } else b || R((d == null ? void 0 : d.error) || n("app.noTasksFound"));
+    } catch (d) {
+      b || R((d == null ? void 0 : d.message) || n("app.backendError"));
     } finally {
-      X(!1);
+      b || ee(!1);
     }
-  }, [e, U, i, n, V]);
-  me(() => {
-    Me();
-  }, [Me]), me(() => {
-    be();
-  }, [be]);
-  const te = le(() => {
-    if (P.length > 0) return P;
+  }, [e, ae, i, n, k]);
+  ce(() => {
+    pe();
+  }, [pe]), ce(() => {
+    B();
+  }, [B]), ce(() => {
+    const r = setInterval(() => {
+      typeof document < "u" && document.visibilityState === "visible" && !oe && !te && B({ silent: !0 });
+    }, 6e4);
+    return () => clearInterval(r);
+  }, [B, oe, te]);
+  const _ = be(() => {
+    if (T.length > 0) return T;
     const r = /* @__PURE__ */ new Set();
-    E.forEach((u) => {
+    P.forEach((u) => {
       u.status && r.add(u.status);
     });
-    const c = Array.from(r).map((u) => ({ id: u, name: u }));
-    return c.sort((u, T) => {
-      const p = u.name.toLowerCase(), w = T.name.toLowerCase(), A = it.findIndex((Z) => p.includes(Z)), R = it.findIndex((Z) => w.includes(Z));
-      return A !== -1 && R !== -1 ? A - R : A !== -1 ? -1 : R !== -1 ? 1 : u.name.localeCompare(T.name);
-    }), c.length > 0 ? c : [
+    const b = Array.from(r).map((u) => ({ id: u, name: u }));
+    return b.sort((u, d) => {
+      const f = u.name.toLowerCase(), M = d.name.toLowerCase(), H = dt.findIndex((m) => f.includes(m)), a = dt.findIndex((m) => M.includes(m));
+      return H !== -1 && a !== -1 ? H - a : H !== -1 ? -1 : a !== -1 ? 1 : u.name.localeCompare(d.name);
+    }), b.length > 0 ? b : [
       { id: "todo", name: "Todo" },
       { id: "in_progress", name: "In Progress" },
       { id: "done", name: "Done" }
     ];
-  }, [P, E]), h = le(() => {
-    if (!L.trim()) return E;
-    const r = L.toLowerCase();
-    return E.filter(
-      (c) => c.title.toLowerCase().includes(r) || c.number && String(c.number).includes(r) || c.repository && c.repository.toLowerCase().includes(r) || c.status && c.status.toLowerCase().includes(r)
+  }, [T, P]), Ge = be(() => {
+    if (!F.trim()) return P;
+    const r = F.toLowerCase();
+    return P.filter(
+      (b) => b.title.toLowerCase().includes(r) || b.number && String(b.number).includes(r) || b.repository && b.repository.toLowerCase().includes(r) || b.status && b.status.toLowerCase().includes(r)
     );
-  }, [E, L]), I = async (r, c) => {
-    var T;
-    const u = (T = E.find((p) => p.id === r)) == null ? void 0 : T.status;
-    k(
-      (p) => p.map((w) => w.id === r ? { ...w, status: c } : w)
+  }, [P, F]), ze = async (r, b) => {
+    var d;
+    const u = (d = P.find((f) => f.id === r)) == null ? void 0 : d.status;
+    w(
+      (f) => f.map((M) => M.id === r ? { ...M, status: b } : M)
     );
     try {
       await e.post("/apps/github-projects/api/task/update-status", {
         owner: l,
         project_number: i,
         item_id: r,
-        status: c
+        status: b
       });
-    } catch (p) {
-      s(n("app.moveTaskError", { error: (p == null ? void 0 : p.message) || String(p) }), { type: "error" }), u !== void 0 && k(
-        (w) => w.map((A) => A.id === r ? { ...A, status: u } : A)
+    } catch (f) {
+      s(n("app.moveTaskError", { error: (f == null ? void 0 : f.message) || String(f) }), { type: "error" }), u !== void 0 && w(
+        (M) => M.map((H) => H.id === r ? { ...H, status: u } : H)
       );
     }
-  }, ae = async (r, c, u, T = "after") => {
-    const p = E.find((m) => m.id === r);
-    if (!p) return;
-    const w = p.status, A = w !== c, R = E.filter((m) => m.id !== r), Z = A ? { ...p, status: c } : p;
-    let a;
+  }, Qe = async (r, b, u, d = "after") => {
+    const f = P.find((j) => j.id === r);
+    if (!f) return;
+    const M = f.status, H = M !== b, a = P.filter((j) => j.id !== r), m = H ? { ...f, status: b } : f;
+    let x;
     if (u) {
-      const m = R.findIndex((y) => y.id === u);
-      if (m !== -1) {
-        const y = T === "before" ? m : m + 1;
-        a = [
-          ...R.slice(0, y),
-          Z,
-          ...R.slice(y)
+      const j = a.findIndex((L) => L.id === u);
+      if (j !== -1) {
+        const L = d === "before" ? j : j + 1;
+        x = [
+          ...a.slice(0, L),
+          m,
+          ...a.slice(L)
         ];
       } else
-        a = [...R, Z];
+        x = [...a, m];
     } else
-      a = [...R, Z];
-    if (k(a), de(a), A)
+      x = [...a, m];
+    if (w(x), A(x), H)
       try {
         await e.post("/apps/github-projects/api/task/update-status", {
           owner: l,
           project_number: i,
           item_id: r,
-          status: c
+          status: b
         });
-      } catch (m) {
-        s(n("app.moveTaskError", { error: (m == null ? void 0 : m.message) || String(m) }), { type: "error" }), k(
-          (y) => y.map((G) => G.id === r ? { ...G, status: w } : G)
+      } catch (j) {
+        s(n("app.moveTaskError", { error: (j == null ? void 0 : j.message) || String(j) }), { type: "error" }), w(
+          (L) => L.map((q) => q.id === r ? { ...q, status: M } : q)
         );
       }
-  }, O = async (r) => {
-    const c = [...E];
-    k((u) => u.filter((T) => T.id !== r)), ee === r && se(null);
+  }, Re = async (r) => {
+    const b = [...P];
+    w((u) => u.filter((d) => d.id !== r)), te === r && ue(null);
     try {
       await e.post("/apps/github-projects/api/task/delete", {
         owner: l,
@@ -2861,132 +2921,132 @@ function ma() {
         item_id: r
       });
     } catch (u) {
-      s(n("app.deleteTaskError", { error: (u == null ? void 0 : u.message) || String(u) }), { type: "error" }), k(c);
+      s(n("app.deleteTaskError", { error: (u == null ? void 0 : u.message) || String(u) }), { type: "error" }), w(b);
     }
-  }, Ke = (r) => {
-    k((c) => c.filter((u) => u.id !== r)), ee === r && se(null);
-  }, Je = async (r, c, u) => {
+  }, Xe = (r) => {
+    w((b) => b.filter((u) => u.id !== r)), te === r && ue(null);
+  }, Ye = async (r, b, u) => {
     await e.post("/apps/github-projects/api/task/create", {
       owner: l,
       project_number: i,
       title: r,
-      body: c,
+      body: b,
       status: u
-    }), await be();
-  }, Qe = async (r, c) => {
+    }), await B({ silent: !0 });
+  }, je = async (r, b) => {
     try {
       const u = await e.post("/apps/github-projects/api/column/create", {
         owner: l,
         project_number: i,
         name: r,
-        color: c
+        color: b
       });
       if (u && u.ok && Array.isArray(u.options))
-        g(u.options);
+        h(u.options);
       else
         throw new Error((u == null ? void 0 : u.error) || "Unknown error");
     } catch (u) {
       throw s(n("kanban.columnCreateError", { error: (u == null ? void 0 : u.message) || String(u) }), { type: "error" }), u;
     }
-  }, Xe = async (r, c, u) => {
-    const T = [...P], p = [...E];
-    g(
-      (w) => w.map((A) => A.id === r ? { ...A, name: u } : A)
-    ), k(
-      (w) => w.map((A) => A.status === c ? { ...A, status: u } : A)
+  }, Se = async (r, b, u) => {
+    const d = [...T], f = [...P];
+    h(
+      (M) => M.map((H) => H.id === r ? { ...H, name: u } : H)
+    ), w(
+      (M) => M.map((H) => H.status === b ? { ...H, status: u } : H)
     );
     try {
-      const w = await e.post("/apps/github-projects/api/column/rename", {
+      const M = await e.post("/apps/github-projects/api/column/rename", {
         owner: l,
         project_number: i,
         option_id: r,
-        old_name: c,
+        old_name: b,
         new_name: u
       });
-      if (w && w.ok && Array.isArray(w.options))
-        g(w.options);
+      if (M && M.ok && Array.isArray(M.options))
+        h(M.options);
       else
-        throw new Error((w == null ? void 0 : w.error) || "Unknown error");
-    } catch (w) {
-      throw s(n("kanban.columnRenameError", { error: (w == null ? void 0 : w.message) || String(w) }), { type: "error" }), g(T), k(p), w;
+        throw new Error((M == null ? void 0 : M.error) || "Unknown error");
+    } catch (M) {
+      throw s(n("kanban.columnRenameError", { error: (M == null ? void 0 : M.message) || String(M) }), { type: "error" }), h(d), w(f), M;
     }
-  }, Ae = async (r, c, u) => {
-    const T = [...P];
-    g(
-      (p) => p.map((w) => w.id === r ? { ...w, color: u } : w)
+  }, fe = async (r, b, u) => {
+    const d = [...T];
+    h(
+      (f) => f.map((M) => M.id === r ? { ...M, color: u } : M)
     );
     try {
-      const p = await e.post("/apps/github-projects/api/column/color", {
+      const f = await e.post("/apps/github-projects/api/column/color", {
         owner: l,
         project_number: i,
         option_id: r,
-        old_name: c,
+        old_name: b,
         color: u
       });
-      if (p && p.ok && Array.isArray(p.options))
-        g(p.options);
+      if (f && f.ok && Array.isArray(f.options))
+        h(f.options);
       else
-        throw new Error((p == null ? void 0 : p.error) || "Unknown error");
-    } catch (p) {
-      s(n("kanban.columnColorError", { error: (p == null ? void 0 : p.message) || String(p) }), {
+        throw new Error((f == null ? void 0 : f.error) || "Unknown error");
+    } catch (f) {
+      s(n("kanban.columnColorError", { error: (f == null ? void 0 : f.message) || String(f) }), {
         type: "error"
-      }), g(T);
+      }), h(d);
     }
-  }, Ie = async (r) => {
-    const c = [...P], u = new Map(P.map((p) => [p.id, p])), T = r.map((p) => u.get(p)).filter((p) => !!p);
-    T.length > 0 && g(T);
+  }, Ee = async (r) => {
+    const b = [...T], u = new Map(T.map((f) => [f.id, f])), d = r.map((f) => u.get(f)).filter((f) => !!f);
+    d.length > 0 && h(d);
     try {
-      const p = await e.post("/apps/github-projects/api/column/reorder", {
+      const f = await e.post("/apps/github-projects/api/column/reorder", {
         owner: l,
         project_number: i,
         ordered_option_ids: r
       });
-      if (p && p.ok && Array.isArray(p.options))
-        g(p.options);
+      if (f && f.ok && Array.isArray(f.options))
+        h(f.options);
       else
-        throw new Error((p == null ? void 0 : p.error) || "Unknown error");
-    } catch (p) {
-      s(n("kanban.columnReorderError", { error: (p == null ? void 0 : p.message) || String(p) }), {
+        throw new Error((f == null ? void 0 : f.error) || "Unknown error");
+    } catch (f) {
+      s(n("kanban.columnReorderError", { error: (f == null ? void 0 : f.message) || String(f) }), {
         type: "error"
-      }), g(c);
+      }), h(b);
     }
-  }, ue = async (r, c) => {
-    const u = [...P];
-    g((T) => T.filter((p) => p.id !== r));
+  }, Ve = async (r, b) => {
+    const u = [...T];
+    h((d) => d.filter((f) => f.id !== r));
     try {
-      const T = await e.post("/apps/github-projects/api/column/delete", {
+      const d = await e.post("/apps/github-projects/api/column/delete", {
         owner: l,
         project_number: i,
         option_id: r,
-        name: c
+        name: b
       });
-      if (T && T.ok && Array.isArray(T.options))
-        g(T.options), await be();
+      if (d && d.ok && Array.isArray(d.options))
+        h(d.options), await B({ silent: !0 });
       else
-        throw new Error((T == null ? void 0 : T.error) || "Unknown error");
-    } catch (T) {
-      s(n("kanban.columnDeleteError", { error: (T == null ? void 0 : T.message) || String(T) }), {
+        throw new Error((d == null ? void 0 : d.error) || "Unknown error");
+    } catch (d) {
+      s(n("kanban.columnDeleteError", { error: (d == null ? void 0 : d.message) || String(d) }), {
         type: "error"
-      }), g(u);
+      }), h(u);
     }
   };
   return /* @__PURE__ */ o("div", { className: "flex flex-col h-full w-full bg-surface text-text select-none overflow-hidden", children: [
     /* @__PURE__ */ o("header", { className: "flex flex-wrap items-center justify-between gap-2.5 border-b border-border bg-bg/70 px-4 py-2.5 text-xs min-h-[52px]", children: [
       /* @__PURE__ */ o("div", { className: "flex items-center gap-3 flex-wrap", children: [
         /* @__PURE__ */ o("div", { className: "flex items-center gap-2", children: [
-          /* @__PURE__ */ t("div", { className: "p-1.5 rounded-lg bg-accent/10 text-accent", children: /* @__PURE__ */ t(St, { size: 16 }) }),
+          /* @__PURE__ */ t("div", { className: "p-1.5 rounded-lg bg-accent/10 text-accent", children: /* @__PURE__ */ t(zt, { size: 16 }) }),
           /* @__PURE__ */ t("span", { className: "font-bold text-sm tracking-tight text-text", children: "GitHub Projects" })
         ] }),
         /* @__PURE__ */ t("div", { className: "h-4 w-[1px] bg-border hidden sm:block" }),
         /* @__PURE__ */ o("div", { className: "flex items-center gap-1.5 bg-surface border border-border rounded-lg px-2.5 py-1 text-xs shadow-2xs", children: [
-          M.length > 0 ? /* @__PURE__ */ t(
+          S.length > 0 ? /* @__PURE__ */ t(
             "select",
             {
               id: "project-selector",
               value: i,
               onChange: (r) => ke(parseInt(r.target.value, 10)),
               className: "bg-transparent border-none text-text font-semibold focus:outline-none cursor-pointer pr-1",
-              children: M.map((r) => /* @__PURE__ */ o("option", { value: r.number, children: [
+              children: S.map((r) => /* @__PURE__ */ o("option", { value: r.number, children: [
                 r.owner,
                 " / ",
                 r.title,
@@ -2994,19 +3054,19 @@ function ma() {
                 r.number
               ] }, r.id || r.number))
             }
-          ) : /* @__PURE__ */ o(lt, { children: [
+          ) : /* @__PURE__ */ o(ut, { children: [
             /* @__PURE__ */ t(
               "input",
               {
                 type: "text",
                 value: l,
-                onChange: (r) => b(r.target.value),
+                onChange: (r) => g(r.target.value),
                 className: "bg-transparent border-none w-16 text-text font-semibold focus:outline-none",
                 title: n("app.ownerTooltip")
               }
             ),
             /* @__PURE__ */ t("span", { className: "text-muted", children: "/" }),
-            /* @__PURE__ */ t("span", { className: "font-semibold text-text truncate max-w-[140px]", children: _ }),
+            /* @__PURE__ */ t("span", { className: "font-semibold text-text truncate max-w-[140px]", children: G }),
             /* @__PURE__ */ t("span", { className: "text-muted", children: "#" }),
             /* @__PURE__ */ t(
               "input",
@@ -3019,16 +3079,16 @@ function ma() {
               }
             )
           ] }),
-          /* @__PURE__ */ t("span", { className: "px-2 py-0.5 rounded-md bg-border text-[11px] font-bold text-muted ml-1", title: n("app.totalTasksTooltip"), children: E.length }),
-          (D || l && i > 0) && /* @__PURE__ */ t(
+          /* @__PURE__ */ t("span", { className: "px-2 py-0.5 rounded-md bg-border text-[11px] font-bold text-muted ml-1", title: n("app.totalTasksTooltip"), children: P.length }),
+          (U || l && i > 0) && /* @__PURE__ */ t(
             "a",
             {
-              href: D || `https://github.com/users/${l}/projects/${i}`,
+              href: U || `https://github.com/users/${l}/projects/${i}`,
               target: "_blank",
               rel: "noreferrer",
               className: "text-muted hover:text-text p-0.5 ml-0.5",
               title: n("app.openProjectOnGitHub"),
-              children: /* @__PURE__ */ t(Be, { size: 12 })
+              children: /* @__PURE__ */ t(Ue, { size: 12 })
             }
           )
         ] }),
@@ -3036,16 +3096,16 @@ function ma() {
           /* @__PURE__ */ t(
             "button",
             {
-              onClick: () => ye("board"),
-              className: `px-3 py-1 font-semibold transition-all ${v === "board" ? "bg-border text-text shadow-xs" : "text-muted hover:text-text"}`,
+              onClick: () => De("board"),
+              className: `px-3 py-1 font-semibold transition-all ${C === "board" ? "bg-border text-text shadow-xs" : "text-muted hover:text-text"}`,
               children: n("app.tabBoard")
             }
           ),
           /* @__PURE__ */ t(
             "button",
             {
-              onClick: () => ye("table"),
-              className: `px-3 py-1 font-semibold transition-all ${v === "table" ? "bg-border text-text shadow-xs" : "text-muted hover:text-text"}`,
+              onClick: () => De("table"),
+              className: `px-3 py-1 font-semibold transition-all ${C === "table" ? "bg-border text-text shadow-xs" : "text-muted hover:text-text"}`,
               children: n("app.tabTable")
             }
           )
@@ -3053,26 +3113,26 @@ function ma() {
       ] }),
       /* @__PURE__ */ o("div", { className: "flex items-center gap-2 flex-wrap", children: [
         /* @__PURE__ */ o("div", { className: "relative flex items-center", children: [
-          /* @__PURE__ */ t(Et, { size: 13, className: "absolute left-2.5 text-muted pointer-events-none" }),
+          /* @__PURE__ */ t(Rt, { size: 13, className: "absolute left-2.5 text-muted pointer-events-none" }),
           /* @__PURE__ */ t(
             "input",
             {
               type: "text",
               placeholder: n("app.searchPlaceholder"),
-              value: L,
-              onChange: (r) => W(r.target.value),
+              value: F,
+              onChange: (r) => K(r.target.value),
               className: "bg-bg border border-border rounded-lg pl-7 pr-2.5 py-1 text-xs text-text placeholder:text-muted/60 focus:outline-none focus:border-accent w-36 sm:w-48 transition-all"
             }
           )
         ] }),
-        v === "board" && /* @__PURE__ */ o("div", { className: "flex items-center gap-1 bg-bg border border-border rounded-lg px-2 py-0.5 shadow-2xs", children: [
-          /* @__PURE__ */ t(At, { size: 12, className: "text-muted" }),
+        C === "board" && /* @__PURE__ */ o("div", { className: "flex items-center gap-1 bg-bg border border-border rounded-lg px-2 py-0.5 shadow-2xs", children: [
+          /* @__PURE__ */ t(Ht, { size: 12, className: "text-muted" }),
           /* @__PURE__ */ o(
             "select",
             {
               id: "column-count-selector",
-              value: C,
-              onChange: (r) => Ee(r.target.value),
+              value: N,
+              onChange: (r) => le(r.target.value),
               className: "bg-transparent text-xs text-text border-none focus:outline-none cursor-pointer pr-1",
               title: n("app.visibleColumnsTooltip"),
               children: [
@@ -3089,11 +3149,11 @@ function ma() {
           "button",
           {
             onClick: () => {
-              pe(void 0), fe(!0);
+              Z(void 0), ie(!0);
             },
             className: "flex items-center gap-1.5 bg-accent text-accent-text hover:opacity-90 px-3 py-1 rounded-lg text-xs font-semibold transition-all shadow-xs",
             children: [
-              /* @__PURE__ */ t(Le, { size: 13 }),
+              /* @__PURE__ */ t(Fe, { size: 13 }),
               /* @__PURE__ */ t("span", { children: n("app.newTask") })
             ]
           }
@@ -3101,33 +3161,40 @@ function ma() {
         /* @__PURE__ */ t(
           "button",
           {
-            onClick: be,
-            disabled: Q,
+            onClick: () => B(),
+            disabled: V,
             className: "p-1.5 rounded-lg border border-border hover:bg-surface text-muted hover:text-text transition-all",
             title: n("app.refreshTasks"),
-            children: /* @__PURE__ */ t(ct, { size: 13, className: Q ? "animate-spin text-accent" : "" })
+            children: /* @__PURE__ */ t(mt, { size: 13, className: V ? "animate-spin text-accent" : "" })
           }
         )
       ] })
     ] }),
     /* @__PURE__ */ o("main", { className: "flex-1 overflow-x-auto overflow-y-auto p-4 bg-bg/40 min-h-0", children: [
-      oe && /* @__PURE__ */ o("div", { className: "flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs mb-4", children: [
-        /* @__PURE__ */ t(It, { size: 15 }),
-        /* @__PURE__ */ t("span", { children: oe })
+      p && /* @__PURE__ */ o("div", { className: "flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs mb-4", children: [
+        /* @__PURE__ */ t($t, { size: 15 }),
+        /* @__PURE__ */ t("span", { children: p })
       ] }),
-      Q && E.length === 0 ? /* @__PURE__ */ t(oa, { count: C === "1" ? 1 : 4 }) : v === "table" ? /* @__PURE__ */ t(
-        Wt,
+      Q && /* @__PURE__ */ o("div", { className: "flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/25 text-amber-400 rounded-xl text-xs mb-3", children: [
+        /* @__PURE__ */ t(Le, { size: 14, className: "shrink-0" }),
+        /* @__PURE__ */ t("span", { children: n("app.truncatedWarning", {
+          shown: P.length,
+          total: ge || P.length
+        }) })
+      ] }),
+      V && P.length === 0 ? /* @__PURE__ */ t(da, { count: N === "1" ? 1 : 4 }) : C === "table" ? /* @__PURE__ */ t(
+        Yt,
         {
-          tasks: h,
-          statusOptions: te,
-          onMoveStatus: I,
-          onDelete: O,
-          onSelectTask: (r) => se(r.id),
+          tasks: Ge,
+          statusOptions: _,
+          onMoveStatus: ze,
+          onDelete: Re,
+          onSelectTask: (r) => ue(r.id),
           extraRowActions: (r) => /* @__PURE__ */ t(
-            Ve,
+            at,
             {
               task: r,
-              projectTitle: _,
+              projectTitle: G,
               projectNumber: i,
               owner: l,
               size: 13
@@ -3135,45 +3202,45 @@ function ma() {
           )
         }
       ) : /* @__PURE__ */ t(
-        Ut,
+        Xt,
         {
-          tasks: h,
-          statusOptions: te,
-          columnCount: C,
-          activeColIndex: S,
-          onColIndexChange: j,
-          onMoveStatus: I,
-          onReorderTask: ae,
-          onDelete: O,
+          tasks: Ge,
+          statusOptions: _,
+          columnCount: N,
+          activeColIndex: I,
+          onColIndexChange: E,
+          onMoveStatus: ze,
+          onReorderTask: Qe,
+          onDelete: Re,
           onOpenCreate: (r) => {
-            pe(r), fe(!0);
+            Z(r), ie(!0);
           },
-          onCreateColumn: Qe,
-          onRenameColumn: Xe,
-          onChangeColumnColor: Ae,
-          onReorderColumns: Ie,
-          onDeleteColumn: ue,
-          hiddenColumns: xe,
-          onToggleHideColumn: we,
-          onShowAllColumns: ve,
-          onSelectTask: (r) => se(r.id),
+          onCreateColumn: je,
+          onRenameColumn: Se,
+          onChangeColumnColor: fe,
+          onReorderColumns: Ee,
+          onDeleteColumn: Ve,
+          hiddenColumns: me,
+          onToggleHideColumn: Ce,
+          onShowAllColumns: Pe,
+          onSelectTask: (r) => ue(r.id),
           extraCardActions: (r) => /* @__PURE__ */ t(
-            Ve,
+            at,
             {
               task: r,
-              projectTitle: _,
+              projectTitle: G,
               projectNumber: i,
               owner: l,
               size: 12,
               className: "opacity-0 group-hover:opacity-100"
             }
           ),
-          renderColumnHeaderActions: (r, c) => /* @__PURE__ */ t(
-            na,
+          renderColumnHeaderActions: (r, b) => /* @__PURE__ */ t(
+            ca,
             {
               columnName: r,
-              tasks: c,
-              projectTitle: _,
+              tasks: b,
+              projectTitle: G,
               projectNumber: i,
               owner: l,
               size: 13
@@ -3183,29 +3250,29 @@ function ma() {
       )
     ] }),
     /* @__PURE__ */ t(
-      Kt,
+      Vt,
       {
-        isOpen: he,
-        onClose: () => fe(!1),
-        statusOptions: te,
-        initialStatus: Ce,
-        onSubmit: Je
+        isOpen: oe,
+        onClose: () => ie(!1),
+        statusOptions: _,
+        initialStatus: Te,
+        onSubmit: Ye
       }
     ),
     /* @__PURE__ */ t(
-      Qt,
+      ea,
       {
-        task: Ne,
-        statusOptions: te,
-        onClose: () => se(null),
-        onMoveStatus: I,
-        onRemoveFromProject: O,
-        onIssueDeleted: Ke,
-        headerActions: Ne ? /* @__PURE__ */ t(
-          Ve,
+        task: re,
+        statusOptions: _,
+        onClose: () => ue(null),
+        onMoveStatus: ze,
+        onRemoveFromProject: Re,
+        onIssueDeleted: Xe,
+        headerActions: re ? /* @__PURE__ */ t(
+          at,
           {
-            task: Ne,
-            projectTitle: _,
+            task: re,
+            projectTitle: G,
             projectNumber: i,
             owner: l,
             size: 14
@@ -3216,5 +3283,5 @@ function ma() {
   ] });
 }
 export {
-  ma as default
+  ha as default
 };
