@@ -227,7 +227,14 @@ class AppHandler(BaseHTTPRequestHandler):
                     if not projects:
                         return self._send_json(
                             200,
-                            {"ok": True, "owner": resolved_owner, "project": None, "tasks": []},
+                            {
+                                "ok": True,
+                                "owner": resolved_owner,
+                                "project": None,
+                                "tasks": [],
+                                "truncated": False,
+                                "total_count": 0,
+                            },
                         )
                     project_number = projects[0]["number"]
                 res = github_client.list_project_tasks(resolved_owner, project_number, limit)

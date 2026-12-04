@@ -26,6 +26,7 @@ const en = {
   'app.columnsAll': 'All',
   'app.newTask': 'New Task',
   'app.refreshTasks': 'Refresh tasks',
+  'app.truncatedWarning': 'Showing first {shown} of {total} tasks. Some items were omitted by the fetch limit.',
 
   // KanbanBoard
   'kanban.prevColumn': 'Previous column',
@@ -175,6 +176,7 @@ const es: Record<TranslationKey, string> = {
   'app.columnsAll': 'Todas',
   'app.newTask': 'Nueva tarea',
   'app.refreshTasks': 'Actualizar tareas',
+  'app.truncatedWarning': 'Mostrando las primeras {shown} de {total} tareas. Algunos elementos se omitieron por el límite de carga.',
 
   // KanbanBoard
   'kanban.prevColumn': 'Columna anterior',
@@ -322,6 +324,7 @@ const ptBR: Record<TranslationKey, string> = {
   'app.columnsAll': 'Todas',
   'app.newTask': 'Nova Tarefa',
   'app.refreshTasks': 'Atualizar tarefas',
+  'app.truncatedWarning': 'Exibindo as primeiras {shown} de {total} tarefas. Alguns itens foram omitidos pelo limite de carregamento.',
 
   // KanbanBoard
   'kanban.prevColumn': 'Coluna anterior',

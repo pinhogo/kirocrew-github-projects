@@ -436,6 +436,7 @@ def list_project_tasks(owner: str | None, project_number: int, limit: int = 300)
     all_tasks = []
     cursor = None
     has_next = True
+    total_count = 0
     page_size = 100
 
     while has_next and len(all_tasks) < limit:
@@ -452,6 +453,10 @@ def list_project_tasks(owner: str | None, project_number: int, limit: int = 300)
         owner_node = data.get("data", {}).get("repositoryOwner") or {}
         project = owner_node.get("projectV2") or {}
         items_conn = project.get("items") or {}
+
+        raw_total = items_conn.get("totalCount")
+        if isinstance(raw_total, int):
+            total_count = raw_total
 
         page_info = items_conn.get("pageInfo") or {}
         has_next = page_info.get("hasNextPage", False)
@@ -481,6 +486,7 @@ def list_project_tasks(owner: str | None, project_number: int, limit: int = 300)
                 "repository": (content.get("repository") or {}).get("nameWithOwner"),
             })
 
+    truncated = bool(has_next)
     return {
         "owner": target_owner,
         "project": {
@@ -492,6 +498,8 @@ def list_project_tasks(owner: str | None, project_number: int, limit: int = 300)
             "status_fields": project_info["status_fields"],
         },
         "tasks": all_tasks,
+        "truncated": truncated,
+        "total_count": total_count or len(all_tasks),
     }
 
 

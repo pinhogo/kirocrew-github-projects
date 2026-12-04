@@ -6,6 +6,7 @@ import {
   Columns,
   Plus,
   AlertCircle,
+  AlertTriangle,
   ExternalLink,
   Layers,
 } from 'lucide-react'
@@ -88,6 +89,8 @@ export default function App() {
   const [projectUrl, setProjectUrl] = useState('')
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
+  const [isTruncated, setIsTruncated] = useState<boolean>(false)
+  const [totalCount, setTotalCount] = useState<number>(0)
 
   // Create Modal & Detail Modal
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -242,9 +245,12 @@ export default function App() {
   )
 
   // Load project tasks
-  const fetchTasks = useCallback(async () => {
-    setLoading(true)
-    setError(null)
+  const fetchTasks = useCallback(async (opts?: { silent?: boolean }) => {
+    const silent = Boolean(opts?.silent)
+    if (!silent) {
+      setLoading(true)
+      setError(null)
+    }
     try {
       const res: any = await api.post('/apps/github-projects/api/tasks', {
         owner: debouncedOwner,
@@ -264,6 +270,11 @@ export default function App() {
         const effectiveProjNum =
           projectNumber > 0 ? projectNumber : (res.project?.number ?? projectNumber)
         setTasks(applySavedOrder(res.tasks, effectiveOwner, effectiveProjNum))
+        setIsTruncated(Boolean(res.truncated))
+        setTotalCount(typeof res.total_count === 'number' ? res.total_count : res.tasks.length)
+        if (silent) {
+          setError(null)
+        }
         if (res.project) {
           if (res.project.title) setProjectTitle(res.project.title)
           if (res.project.url) setProjectUrl(res.project.url)
@@ -282,13 +293,17 @@ export default function App() {
         } else {
           setStatusOptions([])
         }
-      } else {
+      } else if (!silent) {
         setError(res?.error || t('app.noTasksFound'))
       }
     } catch (err: any) {
-      setError(err?.message || t('app.backendError'))
+      if (!silent) {
+        setError(err?.message || t('app.backendError'))
+      }
     } finally {
-      setLoading(false)
+      if (!silent) {
+        setLoading(false)
+      }
     }
   }, [api, debouncedOwner, projectNumber, t, applySavedOrder])
 
@@ -299,6 +314,21 @@ export default function App() {
   useEffect(() => {
     fetchTasks()
   }, [fetchTasks])
+
+  // Automatic background refresh every 60s when tab is visible and no modal is open
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible' &&
+        !isCreateOpen &&
+        !selectedTaskId
+      ) {
+        fetchTasks({ silent: true })
+      }
+    }, 60_000)
+    return () => clearInterval(id)
+  }, [fetchTasks, isCreateOpen, selectedTaskId])
 
   // Ensure status options fallback if empty
   const resolvedStatusOptions = useMemo(() => {
@@ -458,7 +488,7 @@ export default function App() {
       body,
       status,
     })
-    await fetchTasks()
+    await fetchTasks({ silent: true })
   }
 
   // Create Status column
@@ -582,7 +612,7 @@ export default function App() {
       })
       if (res && res.ok && Array.isArray(res.options)) {
         setStatusOptions(res.options)
-        await fetchTasks()
+        await fetchTasks({ silent: true })
       } else {
         throw new Error(res?.error || 'Unknown error')
       }
@@ -739,7 +769,7 @@ export default function App() {
 
           {/* Refresh Button */}
           <button
-            onClick={fetchTasks}
+            onClick={() => fetchTasks()}
             disabled={loading}
             className="p-1.5 rounded-lg border border-border hover:bg-surface text-muted hover:text-text transition-all"
             title={t('app.refreshTasks')}
@@ -755,6 +785,18 @@ export default function App() {
           <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs mb-4">
             <AlertCircle size={15} />
             <span>{error}</span>
+          </div>
+        )}
+
+        {isTruncated && (
+          <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/25 text-amber-400 rounded-xl text-xs mb-3">
+            <AlertTriangle size={14} className="shrink-0" />
+            <span>
+              {t('app.truncatedWarning', {
+                shown: tasks.length,
+                total: totalCount || tasks.length,
+              })}
+            </span>
           </div>
         )}
 
