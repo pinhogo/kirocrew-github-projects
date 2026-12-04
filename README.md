@@ -30,9 +30,12 @@ Native **GitHub Projects v2** Kanban board and issue table integrated into **Kir
 
 ## ✨ Features
 
-- **Dynamic Kanban Board & Table View:** Switch seamlessly between multi-column Kanban boards (`BOARD`) and sortable tabular lists (`TABELA issue`).
+- **Dynamic Kanban Board & Issues Table:** Switch seamlessly between multi-column Kanban boards (`Board`) and tabular issue lists (`Issues Table`), with drag-and-drop card movement across status columns.
+- **Task Detail Modal & GitHub Issue Actions:** Inspect full descriptions, labels, assignees, and comments, post new comments, close or reopen issues, remove items from the project, or delete issues on GitHub.
+- **Ghost Agent & Subagent Launchers:** Trigger Kiro Crew agents directly from any task card or Kanban column header—ask an agent, draft an implementation plan, work on a new branch, refine with `project-manager`, break into subtasks, review PRs, or run an entire column in parallel with isolated subagents.
+- **Multilingual UI (i18n):** Automatically follows your Kiro Crew language setting with full support for English (default), Spanish (`es`), and Brazilian Portuguese (`pt-BR`).
 - **Auto-Detected Owner & Organization Support:** Automatically detects the logged-in `gh` user and lets you switch owners, organizations, or project numbers on the fly.
-- **Instant Column Moves, Creation & Deletion:** Move cards to any single-select status column, create new draft issues directly inside a target column, or delete items safely.
+- **Instant Column Moves, Creation & Deletion:** Move cards to any single-select status column via drag-and-drop or quick menus, create new draft issues directly inside a target column, or delete items safely.
 - **Compact Column Pager & Search:** Slice visible columns (`1`, `2`, `3`, `4`, or `All`) for narrow sidebar panes and filter tasks in real time by title, issue `#number`, repository, or status.
 - **Clean Unicode Rendering:** Automatically decodes escaped Unicode sequences in GitHub item titles cleanly.
 - **Bundled Agent & Skill:** Includes the `project-manager` agent and `github-projects` workflow skill.
