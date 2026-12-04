@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { CheckCircle2, ExternalLink, Trash2, ArrowRight } from 'lucide-react'
 import { GitHubTask, StatusOption } from '../types'
 import { findDoneStatusName, isDoneStatus } from '../utils/status'
@@ -20,6 +20,7 @@ export interface TaskCardProps {
 }
 
 const MENU_WIDTH = 180
+const KAN_TASK_MIME = 'application/x-kan-task'
 
 export function TaskCard({
   task,
@@ -37,20 +38,81 @@ export function TaskCard({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [isDragging, setIsDragging] = useState(false)
   const moveBtnRef = useRef<HTMLButtonElement>(null)
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([])
   const isDone = isDoneStatus(task.status)
   const doneTarget = findDoneStatusName(statusOptions)
   const decodedTitle = decodeUnicodeEscapes(task.title)
+
+  useEffect(() => {
+    if (!showStatusMenu || statusOptions.length === 0) return
+    const activeIdx = statusOptions.findIndex((opt) => opt.name === task.status)
+    const targetIdx = activeIdx >= 0 ? activeIdx : 0
+    const rafId = window.requestAnimationFrame(() => {
+      optionRefs.current[targetIdx]?.focus()
+    })
+    return () => window.cancelAnimationFrame(rafId)
+  }, [showStatusMenu, statusOptions, task.status])
+
+  const closeStatusMenu = (restoreFocus = false) => {
+    setShowStatusMenu(false)
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => {
+        moveBtnRef.current?.focus()
+      })
+    }
+  }
 
   const handleToggleStatusMenu = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation()
     setShowStatusMenu((prev) => !prev)
   }
 
+  const handleSelectStatus = (statusName: string) => {
+    closeStatusMenu(true)
+    if (statusName !== task.status) {
+      onMoveStatus(task.id, statusName)
+    }
+  }
+
+  const handleStatusMenuKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number,
+    statusName: string
+  ) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      e.stopPropagation()
+      const next = (idx + 1) % statusOptions.length
+      optionRefs.current[next]?.focus()
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      e.stopPropagation()
+      const prev = (idx - 1 + statusOptions.length) % statusOptions.length
+      optionRefs.current[prev]?.focus()
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      e.stopPropagation()
+      optionRefs.current[0]?.focus()
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      e.stopPropagation()
+      optionRefs.current[statusOptions.length - 1]?.focus()
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      e.stopPropagation()
+      handleSelectStatus(statusName)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      closeStatusMenu(true)
+    }
+  }
+
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>) => {
     setIsDragging(true)
     setShowStatusMenu(false)
     e.dataTransfer.setData(
-      'text/plain',
+      KAN_TASK_MIME,
       JSON.stringify({ taskId: task.id, currentStatus: task.status })
     )
     e.dataTransfer.effectAllowed = 'move'
@@ -98,8 +160,9 @@ export function TaskCard({
                 rel="noreferrer"
                 draggable={false}
                 onClick={(e) => e.stopPropagation()}
-                className="text-muted hover:text-text opacity-0 group-hover:opacity-100 transition-opacity p-0.5 shrink-0"
+                className="text-muted hover:text-text opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 shrink-0"
                 title={t('taskCard.openOnGitHub')}
+                aria-label={t('taskCard.openOnGitHub')}
               >
                 <ExternalLink size={12} />
               </a>
@@ -133,19 +196,27 @@ export function TaskCard({
               ref={moveBtnRef}
               type="button"
               onClick={handleToggleStatusMenu}
-              className="p-1 rounded hover:bg-border text-muted hover:text-text opacity-0 group-hover:opacity-100 transition-all"
+              className={`p-1 rounded hover:bg-border text-muted hover:text-text transition-all ${
+                showStatusMenu
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100'
+              }`}
               title={t('taskCard.moveToAnotherStatus')}
+              aria-label={t('taskCard.moveToAnotherStatus')}
+              aria-haspopup="menu"
+              aria-expanded={showStatusMenu}
             >
               <ArrowRight size={13} />
             </button>
             <PortalPopover
               isOpen={showStatusMenu}
               anchorRef={moveBtnRef}
-              onClose={() => setShowStatusMenu(false)}
+              onClose={() => closeStatusMenu(false)}
               align="right"
               preferredPlacement="top"
               offset={4}
               minWidth={MENU_WIDTH}
+              role="menu"
               className="py-1"
             >
               <div
@@ -155,18 +226,21 @@ export function TaskCard({
                 {t('taskCard.moveTaskTo')}
               </div>
               <div className="max-h-48 overflow-y-auto py-0.5">
-                {statusOptions.map((opt) => (
+                {statusOptions.map((opt, idx) => (
                   <button
                     key={opt.id}
+                    ref={(el) => {
+                      optionRefs.current[idx] = el
+                    }}
                     type="button"
+                    role="menuitemradio"
+                    aria-checked={opt.name === task.status}
                     onClick={(e) => {
                       e.stopPropagation()
-                      setShowStatusMenu(false)
-                      if (opt.name !== task.status) {
-                        onMoveStatus(task.id, opt.name)
-                      }
+                      handleSelectStatus(opt.name)
                     }}
-                    className={`w-full text-left px-2.5 py-1.5 hover:bg-border transition-colors truncate ${
+                    onKeyDown={(e) => handleStatusMenuKeyDown(e, idx, opt.name)}
+                    className={`w-full text-left px-2.5 py-1.5 hover:bg-border focus:bg-border focus:outline-none transition-colors truncate ${
                       opt.name === task.status ? 'text-accent font-semibold' : 'text-text'
                     }`}
                   >
@@ -186,7 +260,8 @@ export function TaskCard({
                 onMoveStatus(task.id, doneTarget)
               }}
               title={t('taskCard.completeTask')}
-              className="opacity-0 group-hover:opacity-100 hover:text-emerald-400 text-muted transition-all p-1"
+              aria-label={t('taskCard.completeTask')}
+              className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100 hover:text-emerald-400 text-muted transition-all p-1"
             >
               <CheckCircle2 size={13} />
             </button>
@@ -200,7 +275,8 @@ export function TaskCard({
               setShowDeleteConfirm(true)
             }}
             title={t('taskCard.removeFromProject')}
-            className="opacity-0 group-hover:opacity-100 hover:text-red-400 text-muted transition-all p-1"
+            aria-label={t('taskCard.removeFromProject')}
+            className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 focus-visible:opacity-100 hover:text-red-400 text-muted transition-all p-1"
           >
             <Trash2 size={13} />
           </button>
