@@ -1,9 +1,9 @@
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Plus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { GitHubTask, StatusOption } from '../types'
 import { TaskCard } from './TaskCard'
 
-interface KanbanBoardProps {
+export interface KanbanBoardProps {
   tasks: GitHubTask[]
   statusOptions: StatusOption[]
   columnCount: string
@@ -12,6 +12,9 @@ interface KanbanBoardProps {
   onMoveStatus: (taskId: string, newStatus: string) => void
   onDelete: (taskId: string) => void
   onOpenCreate: (initialStatus?: string) => void
+  onSelectTask?: (task: GitHubTask) => void
+  extraCardActions?: (task: GitHubTask) => React.ReactNode
+  renderColumnHeaderActions?: (columnName: string, items: GitHubTask[]) => React.ReactNode
 }
 
 const STATUS_COLORS: Record<string, { bg: string; dot: string; border: string }> = {
@@ -37,7 +40,40 @@ export function KanbanBoard({
   onMoveStatus,
   onDelete,
   onOpenCreate,
+  onSelectTask,
+  extraCardActions,
+  renderColumnHeaderActions,
 }: KanbanBoardProps) {
+  const [dragOverColumn, setDragOverColumn] = useState<string | null>(null)
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>, colName: string) => {
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'move'
+    if (dragOverColumn !== colName) {
+      setDragOverColumn(colName)
+    }
+  }
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>, colName: string) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setDragOverColumn((prev) => (prev === colName ? null : prev))
+    }
+  }
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, targetColName: string) => {
+    e.preventDefault()
+    setDragOverColumn(null)
+    const raw = e.dataTransfer.getData('text/plain')
+    if (!raw) return
+    try {
+      const parsed = JSON.parse(raw) as { taskId?: string; currentStatus?: string }
+      if (parsed.taskId && parsed.currentStatus !== targetColName) {
+        onMoveStatus(parsed.taskId, targetColName)
+      }
+    } catch {
+      // Ignore invalid drag payload
+    }
+  }
   // Group tasks by status option order
   const columns = useMemo(() => {
     const colMap = new Map<string, GitHubTask[]>()
@@ -131,16 +167,22 @@ export function KanbanBoard({
         {visibleColumns.map((col) => {
           const colorConfig = getColColor(col.name)
           const isSingleCol = columnCount === '1'
+          const isDragOver = dragOverColumn === col.name
 
           return (
             <div
               key={col.name}
-              className={`flex flex-col rounded-xl bg-surface/90 border ${colorConfig.border} overflow-hidden shadow-xs flex-shrink-0 transition-all ${
-                isSingleCol ? 'w-full min-w-0' : 'w-[290px] sm:w-[320px]'
-              }`}
+              onDragOver={(e) => handleDragOver(e, col.name)}
+              onDragLeave={(e) => handleDragLeave(e, col.name)}
+              onDrop={(e) => handleDrop(e, col.name)}
+              className={`flex flex-col rounded-xl border overflow-hidden shadow-xs flex-shrink-0 transition-all ${
+                isDragOver
+                  ? 'border-accent bg-accent/10 ring-1 ring-accent/40'
+                  : `bg-surface/90 ${colorConfig.border}`
+              } ${isSingleCol ? 'w-full min-w-0' : 'w-[250px] sm:w-[272px]'}`}
             >
               {/* Column Header */}
-              <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-border bg-bg/50 select-none">
+              <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-bg/50 select-none">
                 <div className="flex items-center gap-2 truncate">
                   <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${colorConfig.dot}`} />
                   <span className="font-semibold text-xs tracking-tight uppercase truncate">
@@ -151,6 +193,7 @@ export function KanbanBoard({
                   <span className="px-2 py-0.5 rounded-full bg-border/80 text-[11px] font-bold text-muted">
                     {col.count}
                   </span>
+                  {renderColumnHeaderActions?.(col.name, col.items)}
                   <button
                     onClick={() => onOpenCreate(col.name)}
                     className="p-1 rounded text-muted hover:text-text hover:bg-border transition-colors"
@@ -162,7 +205,7 @@ export function KanbanBoard({
               </div>
 
               {/* Cards Container */}
-              <div className="flex flex-col gap-2 p-2.5 max-h-[calc(100vh-250px)] min-h-[140px] overflow-y-auto">
+              <div className="flex flex-col gap-1.5 p-2 max-h-[calc(100vh-240px)] min-h-[120px] overflow-y-auto">
                 {col.items.length === 0 ? (
                   <div className="flex flex-col items-center justify-center p-6 text-muted text-xs border border-dashed border-border/80 rounded-lg text-center">
                     <span>Sem tarefas nesta coluna</span>
@@ -181,6 +224,8 @@ export function KanbanBoard({
                       statusOptions={statusOptions}
                       onMoveStatus={onMoveStatus}
                       onDelete={onDelete}
+                      onSelectTask={onSelectTask}
+                      extraActions={extraCardActions?.(task)}
                     />
                   ))
                 )}
