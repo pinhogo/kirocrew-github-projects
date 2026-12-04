@@ -379,6 +379,60 @@ class AppHandler(BaseHTTPRequestHandler):
                 logger.error("Error renaming status column: %s", exc)
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
+        # Update Status column color
+        if path in ("/api/column/color", "/column/color", "/api/apps/github-projects/column/color"):
+            if not project_number:
+                return self._send_json(400, {"ok": False, "error": "project_number is required"})
+            try:
+                res = github_client.update_status_column_color(
+                    owner,
+                    project_number,
+                    body.get("option_id"),
+                    body.get("old_name"),
+                    body.get("color", ""),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error updating status column color: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Reorder Status columns
+        if path in ("/api/column/reorder", "/column/reorder", "/api/apps/github-projects/column/reorder"):
+            if not project_number:
+                return self._send_json(400, {"ok": False, "error": "project_number is required"})
+            try:
+                res = github_client.reorder_status_columns(
+                    owner,
+                    project_number,
+                    body.get("ordered_option_ids"),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error reordering status columns: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Delete Status column
+        if path in ("/api/column/delete", "/column/delete", "/api/apps/github-projects/column/delete"):
+            if not project_number:
+                return self._send_json(400, {"ok": False, "error": "project_number is required"})
+            try:
+                res = github_client.delete_status_column(
+                    owner,
+                    project_number,
+                    body.get("option_id"),
+                    body.get("name"),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error deleting status column: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
         return self._send_json(404, {"ok": False, "error": f"Path not found: {path}"})
 
     def log_message(self, format, *args):

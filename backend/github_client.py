@@ -281,12 +281,17 @@ def validate_issue_number(number: Any) -> int:
     return num
 
 
-def run_gh_text(args: list[str], timeout: float = 30.0) -> str:
+def run_gh_text(
+    args: list[str],
+    timeout: float = 30.0,
+    input_text: str | None = None,
+) -> str:
     """Execute gh CLI command safely without shell and return raw stdout."""
     cmd = ["gh", *args]
     try:
         proc = subprocess.run(
             cmd,
+            input=input_text,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -301,22 +306,22 @@ def run_gh_text(args: list[str], timeout: float = 30.0) -> str:
         raise TimeoutError(f"GitHub CLI timed out after {timeout}s") from e
 
 
-def run_gh_command(args: list[str], timeout: float = 30.0) -> dict[str, Any]:
+def run_gh_command(
+    args: list[str],
+    timeout: float = 30.0,
+    input_text: str | None = None,
+) -> dict[str, Any]:
     """Execute gh CLI command safely and parse JSON output."""
-    stdout = run_gh_text(args, timeout=timeout)
+    stdout = run_gh_text(args, timeout=timeout, input_text=input_text)
     return json.loads(stdout)
 
 
 def run_graphql_query(query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Run GraphQL query via gh api graphql."""
-    args = ["api", "graphql", "-f", f"query={query}"]
+    """Run GraphQL query via gh api graphql using JSON stdin for full variable type support."""
+    payload: dict[str, Any] = {"query": query}
     if variables:
-        for k, v in variables.items():
-            if isinstance(v, (int, float, bool)):
-                args.extend(["-F", f"{k}={v}"])
-            elif v is not None:
-                args.extend(["-f", f"{k}={v}"])
-    return run_gh_command(args)
+        payload["variables"] = {k: v for k, v in variables.items() if v is not None}
+    return run_gh_command(["api", "graphql", "--input", "-"], input_text=json.dumps(payload))
 
 
 def get_current_user() -> str:
@@ -828,6 +833,7 @@ def add_status_column(
     return {"ok": True, "options": updated_options}
 
 
+
 def rename_status_column(
     owner: str | None,
     project_number: int,
@@ -873,6 +879,165 @@ def rename_status_column(
     data = run_graphql_query(
         UPDATE_PROJECT_FIELD_MUTATION,
         {"fieldId": status_field["id"], "options": options_payload},
+    )
+    updated_field = (
+        data.get("data", {})
+        .get("updateProjectV2Field", {})
+        .get("projectV2Field")
+        or {}
+    )
+    updated_options = [
+        {
+            "id": opt.get("id"),
+            "name": opt.get("name"),
+            "color": opt.get("color") or "GRAY",
+            "description": opt.get("description") or "",
+        }
+        for opt in updated_field.get("options") or []
+    ]
+    invalidate_project_details_cache(project_info["owner"], project_number)
+    return {"ok": True, "options": updated_options}
+
+
+def update_status_column_color(
+    owner: str | None,
+    project_number: int,
+    option_id: str | None,
+    old_name: str | None,
+    color: str,
+) -> dict[str, Any]:
+    """Update the color of an existing Status single-select option while preserving its id."""
+    clean_color = (color or "").strip().upper()
+    if clean_color not in VALID_OPTION_COLORS:
+        raise ValueError(f"Invalid column color '{color}'. Allowed: {', '.join(sorted(VALID_OPTION_COLORS))}.")
+
+    project_info = get_project_details(owner, project_number, use_cache=False)
+    status_field = _find_status_field(project_info)
+    existing = status_field.get("options") or []
+
+    target_idx = -1
+    clean_old = (old_name or "").strip().lower()
+    for idx, opt in enumerate(existing):
+        if option_id and opt.get("id") == option_id:
+            target_idx = idx
+            break
+    if target_idx == -1 and clean_old:
+        for idx, opt in enumerate(existing):
+            if (opt.get("name") or "").strip().lower() == clean_old:
+                target_idx = idx
+                break
+    if target_idx == -1:
+        raise ValueError("Target column not found in project Status field.")
+
+    options_payload = []
+    for idx, opt in enumerate(existing):
+        serialized = _serialize_option(opt)
+        if idx == target_idx:
+            serialized["color"] = clean_color
+        options_payload.append(serialized)
+
+    data = run_graphql_query(
+        UPDATE_PROJECT_FIELD_MUTATION,
+        {"fieldId": status_field["id"], "options": options_payload},
+    )
+    updated_field = (
+        data.get("data", {})
+        .get("updateProjectV2Field", {})
+        .get("projectV2Field")
+        or {}
+    )
+    updated_options = [
+        {
+            "id": opt.get("id"),
+            "name": opt.get("name"),
+            "color": opt.get("color") or "GRAY",
+            "description": opt.get("description") or "",
+        }
+        for opt in updated_field.get("options") or []
+    ]
+    invalidate_project_details_cache(project_info["owner"], project_number)
+    return {"ok": True, "options": updated_options}
+
+
+def reorder_status_columns(
+    owner: str | None,
+    project_number: int,
+    ordered_option_ids: list[str],
+) -> dict[str, Any]:
+    """Reorder Status single-select options while preserving every existing option id."""
+    if not isinstance(ordered_option_ids, list) or not ordered_option_ids:
+        raise ValueError("ordered_option_ids must be a non-empty list.")
+
+    project_info = get_project_details(owner, project_number, use_cache=False)
+    status_field = _find_status_field(project_info)
+    existing = status_field.get("options") or []
+    by_id = {str(opt.get("id")): opt for opt in existing if opt.get("id")}
+
+    reordered = []
+    seen: set[str] = set()
+    for opt_id in ordered_option_ids:
+        key = str(opt_id)
+        if key in by_id and key not in seen:
+            reordered.append(_serialize_option(by_id[key]))
+            seen.add(key)
+    for opt in existing:
+        key = str(opt.get("id") or "")
+        if key not in seen:
+            reordered.append(_serialize_option(opt))
+
+    data = run_graphql_query(
+        UPDATE_PROJECT_FIELD_MUTATION,
+        {"fieldId": status_field["id"], "options": reordered},
+    )
+    updated_field = (
+        data.get("data", {})
+        .get("updateProjectV2Field", {})
+        .get("projectV2Field")
+        or {}
+    )
+    updated_options = [
+        {
+            "id": opt.get("id"),
+            "name": opt.get("name"),
+            "color": opt.get("color") or "GRAY",
+            "description": opt.get("description") or "",
+        }
+        for opt in updated_field.get("options") or []
+    ]
+    invalidate_project_details_cache(project_info["owner"], project_number)
+    return {"ok": True, "options": updated_options}
+
+
+def delete_status_column(
+    owner: str | None,
+    project_number: int,
+    option_id: str | None,
+    name: str | None = None,
+) -> dict[str, Any]:
+    """Delete an existing Status single-select option from a GitHub Project v2."""
+    project_info = get_project_details(owner, project_number, use_cache=False)
+    status_field = _find_status_field(project_info)
+    existing = status_field.get("options") or []
+    if len(existing) <= 1:
+        raise ValueError("Cannot delete the last remaining column in the project.")
+
+    clean_name = (name or "").strip().lower()
+    remaining = []
+    removed = False
+    for opt in existing:
+        matches_id = bool(option_id and opt.get("id") == option_id)
+        matches_name = bool(not option_id and clean_name and (opt.get("name") or "").strip().lower() == clean_name)
+        if not removed and (matches_id or matches_name):
+            removed = True
+            continue
+        remaining.append(_serialize_option(opt))
+
+    if not removed:
+        raise ValueError("Target column not found in project Status field.")
+
+    data = run_graphql_query(
+        UPDATE_PROJECT_FIELD_MUTATION,
+        {"fieldId": status_field["id"], "options": remaining},
     )
     updated_field = (
         data.get("data", {})

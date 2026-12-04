@@ -93,6 +93,39 @@ export default function App() {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [createInitialStatus, setCreateInitialStatus] = useState<string | undefined>()
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!owner || projectNumber <= 0) {
+      setHiddenColumns([])
+      return
+    }
+    try {
+      const raw = localStorage.getItem(`kiro_gh_hidden_${owner}_${projectNumber}`)
+      setHiddenColumns(raw ? (JSON.parse(raw) as string[]) : [])
+    } catch {
+      setHiddenColumns([])
+    }
+  }, [owner, projectNumber])
+
+  const persistHiddenColumns = (next: string[]) => {
+    setHiddenColumns(next)
+    if (!owner || projectNumber <= 0) return
+    try {
+      localStorage.setItem(`kiro_gh_hidden_${owner}_${projectNumber}`, JSON.stringify(next))
+    } catch {}
+  }
+
+  const handleToggleHideColumn = (colName: string) => {
+    const exists = hiddenColumns.includes(colName)
+    persistHiddenColumns(
+      exists ? hiddenColumns.filter((c) => c !== colName) : [...hiddenColumns, colName]
+    )
+  }
+
+  const handleShowAllColumns = () => {
+    persistHiddenColumns([])
+  }
 
   const selectedTask = useMemo(
     () => (selectedTaskId ? tasks.find((item) => item.id === selectedTaskId) ?? null : null),
@@ -480,6 +513,87 @@ export default function App() {
     }
   }
 
+  // Change Status column color
+  const handleChangeColumnColor = async (optionId: string, oldName: string, color: string) => {
+    const prevOptions = [...statusOptions]
+    setStatusOptions((prev) =>
+      prev.map((opt) => (opt.id === optionId ? { ...opt, color } : opt))
+    )
+    try {
+      const res: any = await api.post('/apps/github-projects/api/column/color', {
+        owner,
+        project_number: projectNumber,
+        option_id: optionId,
+        old_name: oldName,
+        color,
+      })
+      if (res && res.ok && Array.isArray(res.options)) {
+        setStatusOptions(res.options)
+      } else {
+        throw new Error(res?.error || 'Unknown error')
+      }
+    } catch (err: any) {
+      notify(t('kanban.columnColorError', { error: err?.message || String(err) }), {
+        type: 'error',
+      })
+      setStatusOptions(prevOptions)
+    }
+  }
+
+  // Reorder Status columns
+  const handleReorderColumns = async (orderedOptionIds: string[]) => {
+    const prevOptions = [...statusOptions]
+    const byId = new Map(statusOptions.map((o) => [o.id, o]))
+    const nextOptions = orderedOptionIds
+      .map((id) => byId.get(id))
+      .filter((o): o is StatusOption => Boolean(o))
+    if (nextOptions.length > 0) {
+      setStatusOptions(nextOptions)
+    }
+    try {
+      const res: any = await api.post('/apps/github-projects/api/column/reorder', {
+        owner,
+        project_number: projectNumber,
+        ordered_option_ids: orderedOptionIds,
+      })
+      if (res && res.ok && Array.isArray(res.options)) {
+        setStatusOptions(res.options)
+      } else {
+        throw new Error(res?.error || 'Unknown error')
+      }
+    } catch (err: any) {
+      notify(t('kanban.columnReorderError', { error: err?.message || String(err) }), {
+        type: 'error',
+      })
+      setStatusOptions(prevOptions)
+    }
+  }
+
+  // Delete Status column
+  const handleDeleteColumn = async (optionId: string, name: string) => {
+    const prevOptions = [...statusOptions]
+    setStatusOptions((prev) => prev.filter((opt) => opt.id !== optionId))
+    try {
+      const res: any = await api.post('/apps/github-projects/api/column/delete', {
+        owner,
+        project_number: projectNumber,
+        option_id: optionId,
+        name,
+      })
+      if (res && res.ok && Array.isArray(res.options)) {
+        setStatusOptions(res.options)
+        await fetchTasks()
+      } else {
+        throw new Error(res?.error || 'Unknown error')
+      }
+    } catch (err: any) {
+      notify(t('kanban.columnDeleteError', { error: err?.message || String(err) }), {
+        type: 'error',
+      })
+      setStatusOptions(prevOptions)
+    }
+  }
+
   return (
     <div className="flex flex-col h-full w-full bg-surface text-text select-none overflow-hidden">
       {/* Top Header */}
@@ -679,6 +793,12 @@ export default function App() {
             }}
             onCreateColumn={handleCreateColumn}
             onRenameColumn={handleRenameColumn}
+            onChangeColumnColor={handleChangeColumnColor}
+            onReorderColumns={handleReorderColumns}
+            onDeleteColumn={handleDeleteColumn}
+            hiddenColumns={hiddenColumns}
+            onToggleHideColumn={handleToggleHideColumn}
+            onShowAllColumns={handleShowAllColumns}
             onSelectTask={(task) => setSelectedTaskId(task.id)}
             extraCardActions={(task) => (
               <TaskAgentMenu

@@ -1,6 +1,6 @@
 {
   "name": "github-projects",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "displayName": "GitHub Projects",
   "description": "Manage GitHub Projects v2 tasks inside Kiro Crew with dynamic Kanban and table views, instant column status updates, quick draft issue creation, and real-time filtering. Automatically detects your authenticated GitHub CLI owner or switches cleanly to any organization board.",
   "author": "pinho",
