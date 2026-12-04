@@ -138,6 +138,9 @@ export function KanbanBoard({
   const menuAnchorRef = useRef<HTMLElement | null>(null)
   const [pendingDeleteCol, setPendingDeleteCol] = useState<{ optionId: string; name: string } | null>(null)
 
+  const KAN_TASK_MIME = 'application/x-kan-task'
+  const KAN_COLUMN_MIME = 'application/x-kan-column'
+
   const handleColumnDragStart = (
     e: React.DragEvent<HTMLDivElement>,
     optionId: string,
@@ -147,8 +150,8 @@ export function KanbanBoard({
     setColorPickerCol(null)
     setMenuCol(null)
     e.dataTransfer.setData(
-      'text/plain',
-      JSON.stringify({ kind: 'column', optionId, colName })
+      KAN_COLUMN_MIME,
+      JSON.stringify({ optionId, colName })
     )
     e.dataTransfer.effectAllowed = 'move'
   }
@@ -163,9 +166,13 @@ export function KanbanBoard({
     colName: string,
     colOptionId?: string
   ) => {
+    const isTaskDrag = e.dataTransfer.types.includes(KAN_TASK_MIME)
+    const isColumnDrag = e.dataTransfer.types.includes(KAN_COLUMN_MIME)
+    if (!isTaskDrag && !isColumnDrag) return
+
     e.preventDefault()
     e.dataTransfer.dropEffect = 'move'
-    if (draggingColId && colOptionId && draggingColId !== colOptionId) {
+    if (isColumnDrag && draggingColId && colOptionId && draggingColId !== colOptionId) {
       const rect = e.currentTarget.getBoundingClientRect()
       const side: 'left' | 'right' = e.clientX < rect.left + rect.width / 2 ? 'left' : 'right'
       setDragOverColDrop((prev) =>
@@ -175,7 +182,7 @@ export function KanbanBoard({
       )
       return
     }
-    if (!draggingColId && dragOverColumn !== colName) {
+    if (isTaskDrag && !draggingColId && dragOverColumn !== colName) {
       setDragOverColumn(colName)
     }
   }
@@ -194,6 +201,7 @@ export function KanbanBoard({
     colName: string
   ) => {
     if (draggingColId) return
+    if (!e.dataTransfer.types.includes(KAN_TASK_MIME)) return
     e.preventDefault()
     e.stopPropagation()
     e.dataTransfer.dropEffect = 'move'
@@ -216,6 +224,7 @@ export function KanbanBoard({
     targetColName: string
   ) => {
     if (draggingColId) return
+    if (!e.dataTransfer.types.includes(KAN_TASK_MIME)) return
     e.preventDefault()
     e.stopPropagation()
     const rect = e.currentTarget.getBoundingClientRect()
@@ -223,15 +232,14 @@ export function KanbanBoard({
       e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
     setDragOverColumn(null)
     setDragOverCard(null)
-    const raw = e.dataTransfer.getData('text/plain')
+    const raw = e.dataTransfer.getData(KAN_TASK_MIME)
     if (!raw) return
     try {
       const parsed = JSON.parse(raw) as {
-        kind?: string
         taskId?: string
         currentStatus?: string
       }
-      if (parsed.kind === 'column' || !parsed.taskId) return
+      if (!parsed.taskId) return
       if (parsed.taskId === targetTask.id) return
       if (onReorderTask) {
         onReorderTask(parsed.taskId, targetColName, targetTask.id, position)
@@ -248,22 +256,25 @@ export function KanbanBoard({
     targetColName: string,
     targetOptionId?: string
   ) => {
+    const isTaskDrag = e.dataTransfer.types.includes(KAN_TASK_MIME)
+    const isColumnDrag = e.dataTransfer.types.includes(KAN_COLUMN_MIME)
+    if (!isTaskDrag && !isColumnDrag) return
+
     e.preventDefault()
     const currentSide = dragOverColDrop?.side ?? 'right'
     setDragOverColumn(null)
     setDragOverCard(null)
     setDragOverColDrop(null)
     setDraggingColId(null)
-    const raw = e.dataTransfer.getData('text/plain')
-    if (!raw) return
-    try {
-      const parsed = JSON.parse(raw) as {
-        kind?: string
-        optionId?: string
-        taskId?: string
-        currentStatus?: string
-      }
-      if (parsed.kind === 'column') {
+
+    if (isColumnDrag) {
+      const raw = e.dataTransfer.getData(KAN_COLUMN_MIME)
+      if (!raw) return
+      try {
+        const parsed = JSON.parse(raw) as {
+          optionId?: string
+          colName?: string
+        }
         if (!parsed.optionId || !targetOptionId || parsed.optionId === targetOptionId) return
         if (!onReorderColumns) return
         const ids = statusOptions.map((o) => o.id).filter(Boolean)
@@ -277,16 +288,29 @@ export function KanbanBoard({
           ...without.slice(insertIdx),
         ]
         onReorderColumns(nextIds)
-        return
+      } catch {
+        // Ignore invalid drag payload
       }
-      if (!parsed.taskId) return
-      if (onReorderTask) {
-        onReorderTask(parsed.taskId, targetColName)
-      } else if (parsed.currentStatus !== targetColName) {
-        onMoveStatus(parsed.taskId, targetColName)
+      return
+    }
+
+    if (isTaskDrag) {
+      const raw = e.dataTransfer.getData(KAN_TASK_MIME)
+      if (!raw) return
+      try {
+        const parsed = JSON.parse(raw) as {
+          taskId?: string
+          currentStatus?: string
+        }
+        if (!parsed.taskId) return
+        if (onReorderTask) {
+          onReorderTask(parsed.taskId, targetColName)
+        } else if (parsed.currentStatus !== targetColName) {
+          onMoveStatus(parsed.taskId, targetColName)
+        }
+      } catch {
+        // Ignore invalid drag payload
       }
-    } catch {
-      // Ignore invalid drag payload
     }
   }
   // Group tasks by status option order, filtering out locally hidden columns
