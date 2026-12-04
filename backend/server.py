@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import github_client
@@ -27,6 +28,21 @@ _PROXY_SECRET_ENV = "KIROCREW_PROXY_SECRET"
 _MAX_BODY_BYTES = 1024 * 1024  # 1 MiB
 _MAX_SKEW_SECONDS = 60
 _MAX_TS_DIGITS = 12
+
+
+def _load_app_version() -> str:
+    manifest_path = Path(__file__).resolve().parent.parent / "app.json"
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        version = data.get("version")
+        if isinstance(version, str) and version.strip():
+            return version.strip()
+    except Exception as exc:
+        logger.warning("Failed to read version from %s: %s", manifest_path, exc)
+    return "1.0.2"
+
+
+APP_VERSION = _load_app_version()
 
 
 class _ReplayCache:
@@ -176,7 +192,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
         if path in ("/api/status", "/status", "/api/apps/github-projects/status"):
-            return self._send_json(200, {"app": APP_NAME, "version": "1.0.2", "status": "active"})
+            return self._send_json(200, {"app": APP_NAME, "version": APP_VERSION, "status": "active"})
 
         return self._send_json(404, {"ok": False, "error": f"Path not found: {path}"})
 
@@ -311,6 +327,11 @@ class AppHandler(BaseHTTPRequestHandler):
 
         # Delete GitHub issue permanently
         if path in ("/api/issue/delete", "/issue/delete", "/api/apps/github-projects/issue/delete"):
+            if body.get("confirm_delete") is False:
+                return self._send_json(
+                    400,
+                    {"ok": False, "error": "Issue deletion requires confirmation (confirm_delete=true)"},
+                )
             try:
                 res = github_client.delete_issue(body.get("repository"), body.get("number"))
                 return self._send_json(200, {"ok": True, **res})

@@ -7,8 +7,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import subprocess
+import threading
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -208,6 +211,51 @@ query($owner: String!, $number: Int!, $cursor: String, $first: Int!) {
 
 _REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 
+_PROJECT_DETAILS_CACHE_TTL = 30.0
+_PROJECT_DETAILS_CACHE: dict[tuple[str, int], tuple[float, dict[str, Any]]] = {}
+_PROJECT_DETAILS_CACHE_LOCK = threading.Lock()
+
+
+def invalidate_project_details_cache(
+    owner: str | None = None,
+    project_number: int | None = None,
+) -> None:
+    """Clear cached project details globally, by owner, by project number, or for a specific pair."""
+    normalized_owner = owner.strip().lower() if isinstance(owner, str) and owner.strip() else None
+    with _PROJECT_DETAILS_CACHE_LOCK:
+        if normalized_owner is None and project_number is None:
+            _PROJECT_DETAILS_CACHE.clear()
+            return
+        if normalized_owner is not None and project_number is not None:
+            _PROJECT_DETAILS_CACHE.pop((normalized_owner, project_number), None)
+            return
+        keys_to_remove = [
+            key
+            for key in _PROJECT_DETAILS_CACHE
+            if (normalized_owner is None or key[0] == normalized_owner)
+            and (project_number is None or key[1] == project_number)
+        ]
+        for key in keys_to_remove:
+            _PROJECT_DETAILS_CACHE.pop(key, None)
+
+
+def _check_repo_allowed(repo: str) -> None:
+    """Enforce optional KIROCREW_ALLOWED_REPOS allowlist (comma-separated owner/repo or owner/*)."""
+    raw = os.environ.get("KIROCREW_ALLOWED_REPOS", "").strip()
+    if not raw:
+        return
+    patterns = [p.strip().lower() for p in raw.split(",") if p.strip()]
+    if not patterns:
+        return
+    repo_lower = repo.lower()
+    repo_owner = repo_lower.split("/", 1)[0]
+    for pattern in patterns:
+        if pattern == repo_lower:
+            return
+        if pattern.endswith("/*") and pattern[:-2] == repo_owner:
+            return
+    raise ValueError("Repository is not in KIROCREW_ALLOWED_REPOS allowlist.")
+
 
 def validate_repository(repository: Any) -> str:
     """Validate GitHub repository identifier in strict 'owner/repo' format."""
@@ -216,6 +264,7 @@ def validate_repository(repository: Any) -> str:
     repo = repository.strip()
     if not _REPO_PATTERN.fullmatch(repo):
         raise ValueError(f"Invalid repository format: '{repository}'")
+    _check_repo_allowed(repo)
     return repo
 
 
@@ -316,9 +365,23 @@ def list_projects(owner: str | None = None) -> tuple[str, list[dict[str, Any]]]:
     return target_owner, projects
 
 
-def get_project_details(owner: str | None, project_number: int) -> dict[str, Any]:
+def get_project_details(
+    owner: str | None,
+    project_number: int,
+    use_cache: bool = True,
+) -> dict[str, Any]:
     """Fetch project details including custom single-select status fields."""
     target_owner = resolve_owner(owner)
+    cache_key = (target_owner.lower(), project_number)
+
+    if use_cache:
+        with _PROJECT_DETAILS_CACHE_LOCK:
+            cached = _PROJECT_DETAILS_CACHE.get(cache_key)
+            if cached is not None:
+                cached_at, cached_value = cached
+                if (time.monotonic() - cached_at) < _PROJECT_DETAILS_CACHE_TTL:
+                    return cached_value
+
     data = run_graphql_query(
         GET_PROJECT_DETAILS_QUERY, {"owner": target_owner, "number": project_number}
     )
@@ -345,7 +408,7 @@ def get_project_details(owner: str | None, project_number: int) -> dict[str, Any
                 ],
             })
 
-    return {
+    result = {
         "id": project.get("id"),
         "number": project.get("number"),
         "title": project.get("title"),
@@ -354,11 +417,14 @@ def get_project_details(owner: str | None, project_number: int) -> dict[str, Any
         "closed": project.get("closed"),
         "status_fields": status_fields,
     }
+    with _PROJECT_DETAILS_CACHE_LOCK:
+        _PROJECT_DETAILS_CACHE[cache_key] = (time.monotonic(), result)
+    return result
 
 
 def list_project_tasks(owner: str | None, project_number: int, limit: int = 300) -> dict[str, Any]:
     """Fetch all tasks/items in a project with automatic pagination."""
-    project_info = get_project_details(owner, project_number)
+    project_info = get_project_details(owner, project_number, use_cache=False)
     target_owner = project_info["owner"]
     project_id = project_info["id"]
 
@@ -427,20 +493,15 @@ def list_project_tasks(owner: str | None, project_number: int, limit: int = 300)
 def update_task_status(owner: str | None, project_number: int, item_id: str, status_name: str) -> dict[str, Any]:
     """Move a task to any valid single-select status column."""
     project_info = get_project_details(owner, project_number)
-    target_owner = project_info["owner"]
     project_id = project_info["id"]
 
-    target_field_id = None
+    status_field = _find_status_field(project_info)
+    target_field_id = status_field.get("id")
     target_option_id = None
 
-    for sf in project_info["status_fields"]:
-        # Look for the matching option
-        for opt in sf["options"]:
-            if opt["name"].strip().lower() == status_name.strip().lower():
-                target_field_id = sf["id"]
-                target_option_id = opt["id"]
-                break
-        if target_option_id:
+    for opt in status_field.get("options") or []:
+        if (opt.get("name") or "").strip().lower() == status_name.strip().lower():
+            target_option_id = opt.get("id")
             break
 
     if not target_field_id or not target_option_id:
@@ -730,7 +791,7 @@ def add_status_column(
         raise ValueError(f"Invalid column color '{color}'. Allowed: {', '.join(sorted(VALID_OPTION_COLORS))}.")
 
     clean_desc = str(description or "").strip()
-    project_info = get_project_details(owner, project_number)
+    project_info = get_project_details(owner, project_number, use_cache=False)
     status_field = _find_status_field(project_info)
     existing = status_field.get("options") or []
 
@@ -763,6 +824,7 @@ def add_status_column(
         }
         for opt in updated_field.get("options") or []
     ]
+    invalidate_project_details_cache(project_info["owner"], project_number)
     return {"ok": True, "options": updated_options}
 
 
@@ -778,7 +840,7 @@ def rename_status_column(
     if not clean_new:
         raise ValueError("New column name is required.")
 
-    project_info = get_project_details(owner, project_number)
+    project_info = get_project_details(owner, project_number, use_cache=False)
     status_field = _find_status_field(project_info)
     existing = status_field.get("options") or []
 
@@ -827,4 +889,5 @@ def rename_status_column(
         }
         for opt in updated_field.get("options") or []
     ]
+    invalidate_project_details_cache(project_info["owner"], project_number)
     return {"ok": True, "options": updated_options}
