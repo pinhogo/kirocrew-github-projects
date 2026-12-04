@@ -3,19 +3,31 @@ import { CheckCircle2, Circle, ExternalLink, Trash2 } from 'lucide-react'
 import { GitHubTask, StatusOption } from '../types'
 import { findDoneStatusName, isDoneStatus } from '../utils/status'
 import { decodeUnicodeEscapes } from '../utils/unicode'
+import { useI18n } from '../i18n'
 
 interface TableViewProps {
   tasks: GitHubTask[]
   statusOptions: StatusOption[]
   onMoveStatus: (taskId: string, newStatus: string) => void
   onDelete: (taskId: string) => void
+  onSelectTask?: (task: GitHubTask) => void
+  extraRowActions?: (task: GitHubTask) => React.ReactNode
 }
 
-export function TableView({ tasks, statusOptions, onMoveStatus, onDelete }: TableViewProps) {
+export function TableView({
+  tasks,
+  statusOptions,
+  onMoveStatus,
+  onDelete,
+  onSelectTask,
+  extraRowActions,
+}: TableViewProps) {
+  const { t } = useI18n()
+
   if (tasks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-12 text-muted text-xs border border-dashed border-border rounded-xl">
-        Nenhuma tarefa encontrada com os filtros atuais.
+        {t('table.emptyFilter')}
       </div>
     )
   }
@@ -28,10 +40,10 @@ export function TableView({ tasks, statusOptions, onMoveStatus, onDelete }: Tabl
         <table className="w-full text-left border-collapse">
           <thead className="sticky top-0 bg-surface border-b border-border z-10">
             <tr className="text-muted font-semibold select-none bg-bg/80">
-              <th className="p-3 w-1/2">Título</th>
-              <th className="p-3 w-48">Status</th>
-              <th className="p-3 w-40">Repositório</th>
-              <th className="p-3 text-right w-28">Ações</th>
+              <th className="p-3 w-1/2">{t('table.headerTitle')}</th>
+              <th className="p-3 w-48">{t('table.headerStatus')}</th>
+              <th className="p-3 w-40">{t('table.headerRepository')}</th>
+              <th className="p-3 text-right w-32">{t('table.headerActions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
@@ -47,7 +59,15 @@ export function TableView({ tasks, statusOptions, onMoveStatus, onDelete }: Tabl
                       ) : (
                         <Circle size={15} className="text-muted shrink-0" />
                       )}
-                      <span className="font-semibold text-xs leading-relaxed">{decodeUnicodeEscapes(task.title)}</span>
+                      <button
+                        type="button"
+                        onClick={() => onSelectTask?.(task)}
+                        className={`font-semibold text-xs leading-relaxed text-left ${
+                          onSelectTask ? 'hover:text-accent cursor-pointer transition-colors' : ''
+                        }`}
+                      >
+                        {decodeUnicodeEscapes(task.title)}
+                      </button>
                       {task.number && (
                         <span className="font-mono text-[10px] text-muted shrink-0">#{task.number}</span>
                       )}
@@ -56,8 +76,9 @@ export function TableView({ tasks, statusOptions, onMoveStatus, onDelete }: Tabl
                           href={task.url}
                           target="_blank"
                           rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           className="text-muted hover:text-text p-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                          title="Abrir no GitHub"
+                          title={t('table.openOnGitHub')}
                         >
                           <ExternalLink size={12} />
                         </a>
@@ -89,25 +110,30 @@ export function TableView({ tasks, statusOptions, onMoveStatus, onDelete }: Tabl
                     )}
                   </td>
 
-                  {/* Actions: Done & Delete */}
+                  {/* Actions: Agent, Done & Delete */}
                   <td className="p-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
+                      {extraRowActions?.(task)}
                       {!isDone && (
                         <button
                           onClick={() => onMoveStatus(task.id, doneTarget)}
                           className="px-2.5 py-1 bg-surface border border-border hover:bg-border text-text rounded-md text-[11px] font-medium transition-all"
                         >
-                          Concluir
+                          {t('table.complete')}
                         </button>
                       )}
                       <button
                         onClick={() => {
-                          if (window.confirm(`Deseja excluir a tarefa "${decodeUnicodeEscapes(task.title)}"?`)) {
+                          if (
+                            window.confirm(
+                              t('table.deleteConfirm', { title: decodeUnicodeEscapes(task.title) })
+                            )
+                          ) {
                             onDelete(task.id)
                           }
                         }}
                         className="p-1 rounded text-muted hover:text-red-400 hover:bg-border transition-all"
-                        title="Excluir tarefa"
+                        title={t('table.deleteTask')}
                       >
                         <Trash2 size={13} />
                       </button>

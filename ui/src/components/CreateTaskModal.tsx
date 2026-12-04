@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { X, Plus, Loader2 } from 'lucide-react'
 import { StatusOption } from '../types'
+import { useI18n } from '../i18n'
 
 interface CreateTaskModalProps {
   isOpen: boolean
@@ -17,6 +18,7 @@ export function CreateTaskModal({
   initialStatus,
   onSubmit,
 }: CreateTaskModalProps) {
+  const { t } = useI18n()
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [status, setStatus] = useState(initialStatus || (statusOptions[0]?.name ?? 'Todo'))
@@ -57,7 +59,7 @@ export function CreateTaskModal({
       setBody('')
       onClose()
     } catch (err: any) {
-      setError(err?.message || 'Erro ao criar tarefa no GitHub Projects.')
+      setError(err?.message || t('createModal.errorFallback'))
     } finally {
       setLoading(false)
     }
@@ -69,7 +71,7 @@ export function CreateTaskModal({
         <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-bg/80">
           <div className="flex items-center gap-2">
             <Plus size={16} className="text-accent" />
-            <span className="font-semibold text-sm text-text">Nova Tarefa no GitHub Project</span>
+            <span className="font-semibold text-sm text-text">{t('createModal.title')}</span>
           </div>
           <button
             onClick={onClose}
@@ -87,12 +89,12 @@ export function CreateTaskModal({
           )}
 
           <div className="flex flex-col gap-1.5">
-            <label className="font-medium text-muted">Título da Tarefa *</label>
+            <label className="font-medium text-muted">{t('createModal.titleLabel')}</label>
             <input
               type="text"
               required
               autoFocus
-              placeholder="Ex: [FEAT-101] Implementar filtro por milestone"
+              placeholder={t('createModal.titlePlaceholder')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="bg-bg border border-border rounded-lg px-3 py-2 text-xs text-text focus:outline-none focus:border-accent transition-colors"
@@ -100,10 +102,10 @@ export function CreateTaskModal({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="font-medium text-muted">Descrição (opcional)</label>
+            <label className="font-medium text-muted">{t('createModal.bodyLabel')}</label>
             <textarea
               rows={3}
-              placeholder="Critérios de aceitação, contexto ou detalhes da task..."
+              placeholder={t('createModal.bodyPlaceholder')}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               className="bg-bg border border-border rounded-lg p-2.5 text-xs text-text focus:outline-none focus:border-accent resize-none transition-colors"
@@ -111,7 +113,7 @@ export function CreateTaskModal({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="font-medium text-muted">Coluna / Status Inicial</label>
+            <label className="font-medium text-muted">{t('createModal.statusLabel')}</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
@@ -132,7 +134,7 @@ export function CreateTaskModal({
               disabled={loading}
               className="px-3 py-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-surface font-medium transition-all"
             >
-              Cancelar
+              {t('createModal.cancel')}
             </button>
             <button
               type="submit"
@@ -140,7 +142,7 @@ export function CreateTaskModal({
               className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-accent text-accent-text hover:opacity-90 font-medium transition-all disabled:opacity-50"
             >
               {loading && <Loader2 size={13} className="animate-spin" />}
-              <span>{loading ? 'Criando...' : 'Criar Tarefa'}</span>
+              <span>{loading ? t('createModal.creating') : t('createModal.create')}</span>
             </button>
           </div>
         </form>

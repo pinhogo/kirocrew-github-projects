@@ -12,6 +12,8 @@ export interface GitHubTask {
 export interface StatusOption {
   id: string
   name: string
+  color?: string
+  description?: string
 }
 
 export interface StatusField {

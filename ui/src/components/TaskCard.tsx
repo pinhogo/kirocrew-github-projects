@@ -4,6 +4,7 @@ import { CheckCircle2, ExternalLink, Trash2, ArrowRight } from 'lucide-react'
 import { GitHubTask, StatusOption } from '../types'
 import { findDoneStatusName, isDoneStatus } from '../utils/status'
 import { decodeUnicodeEscapes } from '../utils/unicode'
+import { useI18n } from '../i18n'
 
 export interface TaskCardProps {
   task: GitHubTask
@@ -12,6 +13,9 @@ export interface TaskCardProps {
   onDelete: (taskId: string) => void
   onSelectTask?: (task: GitHubTask) => void
   extraActions?: React.ReactNode
+  dropPosition?: 'before' | 'after' | null
+  onCardDragOver?: (e: React.DragEvent<HTMLDivElement>, task: GitHubTask) => void
+  onCardDrop?: (e: React.DragEvent<HTMLDivElement>, task: GitHubTask) => void
 }
 
 interface MenuPosition {
@@ -30,7 +34,11 @@ export function TaskCard({
   onDelete,
   onSelectTask,
   extraActions,
+  dropPosition,
+  onCardDragOver,
+  onCardDrop,
 }: TaskCardProps) {
+  const { t } = useI18n()
   const [showStatusMenu, setShowStatusMenu] = useState(false)
   const [menuPos, setMenuPos] = useState<MenuPosition | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -115,14 +123,24 @@ export function TaskCard({
       draggable
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
+      onDragOver={(e) => onCardDragOver?.(e, task)}
+      onDrop={(e) => onCardDrop?.(e, task)}
       onClick={() => onSelectTask?.(task)}
-      className={`group relative flex flex-col gap-1.5 p-2.5 rounded-lg bg-bg border border-border hover:border-border-strong hover:shadow-md transition-all ${
+      style={{
+        boxShadow:
+          dropPosition === 'before'
+            ? 'inset 0 2px 0 0 var(--accent)'
+            : dropPosition === 'after'
+              ? 'inset 0 -2px 0 0 var(--accent)'
+              : undefined,
+      }}
+      className={`group relative flex flex-col gap-1.5 p-2.5 rounded-lg bg-bg border border-border hover:border-border-strong hover:shadow-md transition-all overflow-hidden ${
         onSelectTask ? 'cursor-pointer' : ''
       } ${isDragging ? 'opacity-50' : ''}`}
     >
       {/* Title & External Link / Extra Actions */}
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-semibold leading-snug line-clamp-2 text-text">
+      <div className="flex items-start justify-between gap-2 min-w-0">
+        <span className="text-xs font-semibold leading-snug line-clamp-2 text-text min-w-0 flex-1 break-words">
           {decodeUnicodeEscapes(task.title)}
         </span>
         {(extraActions || task.url) && (
@@ -139,7 +157,7 @@ export function TaskCard({
                 draggable={false}
                 onClick={(e) => e.stopPropagation()}
                 className="text-muted hover:text-text opacity-0 group-hover:opacity-100 transition-opacity p-0.5 shrink-0"
-                title="Abrir no GitHub"
+                title={t('taskCard.openOnGitHub')}
               >
                 <ExternalLink size={12} />
               </a>
@@ -149,24 +167,24 @@ export function TaskCard({
       </div>
 
       {/* Meta Information: #number, Repo, Type */}
-      <div className="flex items-center justify-between text-[11px] text-muted pt-0.5">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      <div className="flex items-center justify-between gap-2 text-[11px] text-muted pt-0.5 min-w-0">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
           {task.number ? (
-            <span className="font-mono text-muted/80">#{task.number}</span>
+            <span className="font-mono text-muted/80 shrink-0">#{task.number}</span>
           ) : (
-            <span className="text-[10px] bg-border px-1.5 py-0.2 rounded font-mono font-medium">
-              DRAFT
+            <span className="text-[10px] bg-border px-1.5 py-0.2 rounded font-mono font-medium shrink-0">
+              {t('taskCard.draft')}
             </span>
           )}
           {task.repository && (
-            <span className="text-muted/60 text-[10px] truncate max-w-[130px]">
+            <span className="text-muted/60 text-[10px] truncate min-w-0">
               {task.repository}
             </span>
           )}
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center gap-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
           {/* Quick Status Mover Dropdown */}
           <div className="relative">
             <button
@@ -174,7 +192,7 @@ export function TaskCard({
               type="button"
               onClick={handleToggleStatusMenu}
               className="p-1 rounded hover:bg-border text-muted hover:text-text opacity-0 group-hover:opacity-100 transition-all"
-              title="Mover para outro status"
+              title={t('taskCard.moveToAnotherStatus')}
             >
               <ArrowRight size={13} />
             </button>
@@ -183,7 +201,7 @@ export function TaskCard({
               createPortal(
                 <>
                   <div
-                    className="fixed inset-0 z-[9999]"
+                    style={{ position: 'fixed', inset: 0, zIndex: 9998 }}
                     onClick={(e) => {
                       e.stopPropagation()
                       setShowStatusMenu(false)
@@ -192,15 +210,24 @@ export function TaskCard({
                   <div
                     ref={menuRef}
                     style={{
+                      position: 'fixed',
+                      zIndex: 9999,
                       left: `${menuPos.left}px`,
+                      minWidth: `${MENU_WIDTH}px`,
+                      backgroundColor: 'var(--bg-elevated, var(--card, var(--bg, #1e1e2e)))',
+                      borderColor: 'var(--border)',
+                      boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
                       ...(menuPos.top !== undefined ? { top: `${menuPos.top}px` } : {}),
                       ...(menuPos.bottom !== undefined ? { bottom: `${menuPos.bottom}px` } : {}),
                     }}
                     onClick={(e) => e.stopPropagation()}
-                    className="fixed z-[9999] min-w-[180px] bg-surface border border-border rounded-lg shadow-xl py-1 text-xs animate-in fade-in zoom-in-95"
+                    className="border border-border rounded-lg py-1 text-xs overflow-hidden"
                   >
-                    <div className="px-2.5 py-1 text-[10px] font-semibold text-muted uppercase tracking-wider border-b border-border/50">
-                      Mover tarefa para:
+                    <div
+                      style={{ backgroundColor: 'var(--bg, #16161c)' }}
+                      className="px-2.5 py-1.5 text-[10px] font-semibold text-muted uppercase tracking-wider border-b border-border/60"
+                    >
+                      {t('taskCard.moveTaskTo')}
                     </div>
                     <div className="max-h-48 overflow-y-auto py-0.5">
                       {statusOptions.map((opt) => (
@@ -236,7 +263,7 @@ export function TaskCard({
                 e.stopPropagation()
                 onMoveStatus(task.id, doneTarget)
               }}
-              title="Concluir tarefa (Done)"
+              title={t('taskCard.completeTask')}
               className="opacity-0 group-hover:opacity-100 hover:text-emerald-400 text-muted transition-all p-1"
             >
               <CheckCircle2 size={13} />
@@ -250,13 +277,13 @@ export function TaskCard({
               e.stopPropagation()
               if (
                 window.confirm(
-                  `Deseja realmente excluir a tarefa "${decodeUnicodeEscapes(task.title)}"?`
+                  t('taskCard.deleteConfirm', { title: decodeUnicodeEscapes(task.title) })
                 )
               ) {
                 onDelete(task.id)
               }
             }}
-            title="Excluir do projeto"
+            title={t('taskCard.removeFromProject')}
             className="opacity-0 group-hover:opacity-100 hover:text-red-400 text-muted transition-all p-1"
           >
             <Trash2 size={13} />

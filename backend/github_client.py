@@ -61,6 +61,8 @@ query($owner: String!, $number: Int!) {
               options {
                 id
                 name
+                color
+                description
               }
             }
           }
@@ -82,6 +84,8 @@ query($owner: String!, $number: Int!) {
               options {
                 id
                 name
+                color
+                description
               }
             }
           }
@@ -330,7 +334,15 @@ def get_project_details(owner: str | None, project_number: int) -> dict[str, Any
             status_fields.append({
                 "id": f.get("id"),
                 "name": f.get("name"),
-                "options": [{"id": opt.get("id"), "name": opt.get("name")} for opt in f.get("options", [])],
+                "options": [
+                    {
+                        "id": opt.get("id"),
+                        "name": opt.get("name"),
+                        "color": opt.get("color") or "GRAY",
+                        "description": opt.get("description") or "",
+                    }
+                    for opt in f.get("options", [])
+                ],
             })
 
     return {
@@ -638,3 +650,181 @@ def delete_issue(repository: str, number: int) -> dict[str, Any]:
         "number": num,
         "deleted": True,
     }
+
+
+VALID_OPTION_COLORS = frozenset({
+    "GRAY",
+    "BLUE",
+    "GREEN",
+    "YELLOW",
+    "ORANGE",
+    "RED",
+    "PINK",
+    "PURPLE",
+})
+
+UPDATE_PROJECT_FIELD_MUTATION = """
+mutation($fieldId: ID!, $options: [ProjectV2SingleSelectFieldOptionInput!]!) {
+  updateProjectV2Field(
+    input: {
+      fieldId: $fieldId
+      singleSelectOptions: $options
+    }
+  ) {
+    projectV2Field {
+      ... on ProjectV2SingleSelectField {
+        id
+        name
+        options {
+          id
+          name
+          color
+          description
+        }
+      }
+    }
+  }
+}
+"""
+
+
+def _find_status_field(project_info: dict[str, Any]) -> dict[str, Any]:
+    fields = project_info.get("status_fields") or []
+    for f in fields:
+        if (f.get("name") or "").strip().lower() == "status":
+            return f
+    for f in fields:
+        if f.get("options"):
+            return f
+    raise ValueError("No single-select Status field found in this project.")
+
+
+def _serialize_option(opt: dict[str, Any]) -> dict[str, Any]:
+    color = str(opt.get("color") or "GRAY").strip().upper()
+    if color not in VALID_OPTION_COLORS:
+        color = "GRAY"
+    entry: dict[str, Any] = {
+        "name": str(opt.get("name") or "").strip(),
+        "color": color,
+        "description": str(opt.get("description") or ""),
+    }
+    if opt.get("id"):
+        entry["id"] = str(opt["id"])
+    return entry
+
+
+def add_status_column(
+    owner: str | None,
+    project_number: int,
+    name: str,
+    color: str = "GRAY",
+    description: str = "",
+) -> dict[str, Any]:
+    """Add a new Status single-select option (column) to a GitHub Project v2."""
+    clean_name = (name or "").strip()
+    if not clean_name:
+        raise ValueError("Column name is required.")
+
+    clean_color = (color or "GRAY").strip().upper()
+    if clean_color not in VALID_OPTION_COLORS:
+        raise ValueError(f"Invalid column color '{color}'. Allowed: {', '.join(sorted(VALID_OPTION_COLORS))}.")
+
+    clean_desc = str(description or "").strip()
+    project_info = get_project_details(owner, project_number)
+    status_field = _find_status_field(project_info)
+    existing = status_field.get("options") or []
+
+    if any((opt.get("name") or "").strip().lower() == clean_name.lower() for opt in existing):
+        raise ValueError(f"A column named '{clean_name}' already exists.")
+
+    options_payload = [_serialize_option(opt) for opt in existing]
+    options_payload.append({
+        "name": clean_name,
+        "color": clean_color,
+        "description": clean_desc,
+    })
+
+    data = run_graphql_query(
+        UPDATE_PROJECT_FIELD_MUTATION,
+        {"fieldId": status_field["id"], "options": options_payload},
+    )
+    updated_field = (
+        data.get("data", {})
+        .get("updateProjectV2Field", {})
+        .get("projectV2Field")
+        or {}
+    )
+    updated_options = [
+        {
+            "id": opt.get("id"),
+            "name": opt.get("name"),
+            "color": opt.get("color") or "GRAY",
+            "description": opt.get("description") or "",
+        }
+        for opt in updated_field.get("options") or []
+    ]
+    return {"ok": True, "options": updated_options}
+
+
+def rename_status_column(
+    owner: str | None,
+    project_number: int,
+    option_id: str | None,
+    old_name: str | None,
+    new_name: str,
+) -> dict[str, Any]:
+    """Rename an existing Status single-select option (column) while preserving its id."""
+    clean_new = (new_name or "").strip()
+    if not clean_new:
+        raise ValueError("New column name is required.")
+
+    project_info = get_project_details(owner, project_number)
+    status_field = _find_status_field(project_info)
+    existing = status_field.get("options") or []
+
+    target_idx = -1
+    clean_old = (old_name or "").strip().lower()
+    for idx, opt in enumerate(existing):
+        if option_id and opt.get("id") == option_id:
+            target_idx = idx
+            break
+    if target_idx == -1 and clean_old:
+        for idx, opt in enumerate(existing):
+            if (opt.get("name") or "").strip().lower() == clean_old:
+                target_idx = idx
+                break
+
+    if target_idx == -1:
+        raise ValueError("Target column not found in project Status field.")
+
+    for idx, opt in enumerate(existing):
+        if idx != target_idx and (opt.get("name") or "").strip().lower() == clean_new.lower():
+            raise ValueError(f"A column named '{clean_new}' already exists.")
+
+    options_payload = []
+    for idx, opt in enumerate(existing):
+        serialized = _serialize_option(opt)
+        if idx == target_idx:
+            serialized["name"] = clean_new
+        options_payload.append(serialized)
+
+    data = run_graphql_query(
+        UPDATE_PROJECT_FIELD_MUTATION,
+        {"fieldId": status_field["id"], "options": options_payload},
+    )
+    updated_field = (
+        data.get("data", {})
+        .get("updateProjectV2Field", {})
+        .get("projectV2Field")
+        or {}
+    )
+    updated_options = [
+        {
+            "id": opt.get("id"),
+            "name": opt.get("name"),
+            "color": opt.get("color") or "GRAY",
+            "description": opt.get("description") or "",
+        }
+        for opt in updated_field.get("options") or []
+    ]
+    return {"ok": True, "options": updated_options}

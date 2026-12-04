@@ -320,6 +320,44 @@ class AppHandler(BaseHTTPRequestHandler):
                 logger.error("Error deleting issue: %s", exc)
                 return self._send_json(500, {"ok": False, "error": str(exc)})
 
+        # Create Status column
+        if path in ("/api/column/create", "/column/create", "/api/apps/github-projects/column/create"):
+            if not project_number:
+                return self._send_json(400, {"ok": False, "error": "project_number is required"})
+            try:
+                res = github_client.add_status_column(
+                    owner,
+                    project_number,
+                    body.get("name", ""),
+                    body.get("color", "GRAY"),
+                    body.get("description", ""),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error creating status column: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
+        # Rename Status column
+        if path in ("/api/column/rename", "/column/rename", "/api/apps/github-projects/column/rename"):
+            if not project_number:
+                return self._send_json(400, {"ok": False, "error": "project_number is required"})
+            try:
+                res = github_client.rename_status_column(
+                    owner,
+                    project_number,
+                    body.get("option_id"),
+                    body.get("old_name"),
+                    body.get("new_name", ""),
+                )
+                return self._send_json(200, {"ok": True, **res})
+            except ValueError as exc:
+                return self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                logger.error("Error renaming status column: %s", exc)
+                return self._send_json(500, {"ok": False, "error": str(exc)})
+
         return self._send_json(404, {"ok": False, "error": f"Path not found: {path}"})
 
     def log_message(self, format, *args):

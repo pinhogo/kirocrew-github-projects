@@ -187,10 +187,17 @@ function AgentPopover({
               top: `${position.top}px`,
               left: `${position.left}px`,
               width: `${MENU_WIDTH}px`,
+              zIndex: 9999,
+              backgroundColor: 'var(--bg-elevated, var(--card, var(--bg, #1e1e2e)))',
+              borderColor: 'var(--border)',
+              boxShadow: '0 14px 36px rgba(0, 0, 0, 0.55)',
             }}
-            className="z-[9999] bg-surface border border-border rounded-xl shadow-2xl overflow-hidden text-xs select-none"
+            className="border border-border rounded-xl overflow-hidden text-xs select-none"
           >
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/60 bg-bg/70">
+            <div
+              style={{ backgroundColor: 'var(--bg, #16161c)' }}
+              className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border/60"
+            >
               <div className="flex items-center gap-1.5 min-w-0">
                 <Ghost size={13} className="text-accent shrink-0" />
                 <span className="font-semibold text-[11px] text-text truncate">

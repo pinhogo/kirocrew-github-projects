@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import {
   X,
   ExternalLink,
@@ -13,11 +14,12 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react'
-import { useAppApi } from '@kirocrew/app-sdk'
+import { useAppApi, fmtDateTime } from '@kirocrew/app-sdk'
 import { MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import { GitHubTask, StatusOption } from '../types'
 import { findDoneStatusName, isDoneStatus } from '../utils/status'
 import { decodeUnicodeEscapes } from '../utils/unicode'
+import { useI18n } from '../i18n'
 
 export interface TaskDetailModalProps {
   task: GitHubTask | null
@@ -56,15 +58,7 @@ interface IssueDetailsResponse {
 function formatTimestamp(iso?: string): string {
   if (!iso) return ''
   try {
-    const date = new Date(iso)
-    if (Number.isNaN(date.getTime())) return iso
-    return date.toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    return fmtDateTime(iso) || iso
   } catch {
     return iso
   }
@@ -80,6 +74,7 @@ export function TaskDetailModal({
   headerActions,
 }: TaskDetailModalProps) {
   const api = useAppApi()
+  const { t } = useI18n()
 
   const [detailsLoading, setDetailsLoading] = useState(false)
   const [detailsError, setDetailsError] = useState<string | null>(null)
@@ -200,10 +195,10 @@ export function TaskDetailModal({
         setCommentText('')
         await fetchIssueDetails(task.repository, task.number)
       } else {
-        setActionError(res?.error || 'Failed to post comment.')
+        setActionError(res?.error || t('taskDetail.commentError'))
       }
     } catch (err: any) {
-      setActionError(err?.message || 'Failed to post comment.')
+      setActionError(err?.message || t('taskDetail.commentError'))
     } finally {
       setSubmittingComment(false)
     }
@@ -226,21 +221,17 @@ export function TaskDetailModal({
       if (res && res.ok) {
         setIssueState((res.state || (action === 'close' ? 'CLOSED' : 'OPEN')).toUpperCase())
       } else {
-        setActionError(res?.error || `Failed to ${action} issue.`)
+        setActionError(res?.error || t('taskDetail.stateError'))
       }
     } catch (err: any) {
-      setActionError(err?.message || `Failed to ${action} issue.`)
+      setActionError(err?.message || t('taskDetail.stateError'))
     } finally {
       setTogglingState(false)
     }
   }
 
   const handleRemoveFromProject = () => {
-    if (
-      window.confirm(
-        `Remove "${decodedTitle}" from this project? The GitHub issue itself will not be deleted.`
-      )
-    ) {
+    if (window.confirm(t('taskCard.deleteConfirm', { title: decodedTitle }))) {
       onRemoveFromProject(task.id)
       onClose()
     }
@@ -262,18 +253,28 @@ export function TaskDetailModal({
         onIssueDeleted?.(task.id)
         onClose()
       } else {
-        setActionError(res?.error || 'Failed to delete issue on GitHub.')
+        setActionError(res?.error || t('taskDetail.deleteError'))
       }
     } catch (err: any) {
-      setActionError(err?.message || 'Failed to delete issue on GitHub.')
+      setActionError(err?.message || t('taskDetail.deleteError'))
     } finally {
       setDeletingIssue(false)
     }
   }
 
-  return (
+  const modalContent = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9990,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px',
+        backgroundColor: 'rgba(0, 0, 0, 0.68)',
+        backdropFilter: 'blur(4px)',
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
@@ -281,10 +282,26 @@ export function TaskDetailModal({
       aria-modal="true"
       aria-label={decodedTitle}
     >
-      <div className="w-full max-w-2xl max-h-[88vh] flex flex-col bg-surface border border-border rounded-xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '680px',
+          maxHeight: '84vh',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          backgroundColor: 'var(--bg-elevated, var(--card, var(--bg, #1e1e2e)))',
+          borderColor: 'var(--border)',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.65)',
+        }}
+        className="border border-border rounded-xl"
+      >
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-border bg-bg/80 shrink-0">
-          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+        <div
+          style={{ flexShrink: 0, backgroundColor: 'var(--bg, #16161c)' }}
+          className="flex items-start justify-between gap-3 px-4 py-3 border-b border-border"
+        >
+          <div className="min-w-0 flex-1 flex flex-col gap-1">
             <div className="flex items-center gap-2 flex-wrap">
               {task.number ? (
                 <span className="text-[11px] font-mono font-semibold text-muted bg-border/60 px-1.5 py-0.5 rounded">
@@ -292,7 +309,7 @@ export function TaskDetailModal({
                 </span>
               ) : (
                 <span className="text-[10px] font-mono font-semibold text-muted bg-border px-1.5 py-0.5 rounded uppercase">
-                  DRAFT
+                  {t('taskDetail.badgeDraft')}
                 </span>
               )}
 
@@ -311,12 +328,19 @@ export function TaskDetailModal({
                   }`}
                 >
                   {isClosed ? <CheckCircle2 size={11} /> : <CircleDot size={11} />}
-                  {issueState}
+                  {issueState === 'MERGED'
+                    ? t('taskDetail.badgeMerged')
+                    : isClosed
+                      ? t('taskDetail.badgeClosed')
+                      : t('taskDetail.badgeOpen')}
                 </span>
               )}
             </div>
 
-            <h2 className="text-base font-semibold text-text leading-snug break-words">
+            <h2
+              style={{ fontSize: '14px', lineHeight: 1.35 }}
+              className="font-semibold text-text break-words"
+            >
               {decodedTitle}
             </h2>
           </div>
@@ -328,7 +352,7 @@ export function TaskDetailModal({
                 href={task.url}
                 target="_blank"
                 rel="noreferrer"
-                title="Open on GitHub"
+                title={t('taskDetail.openOnGitHub')}
                 className="p-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-bg transition-colors"
               >
                 <ExternalLink size={14} />
@@ -337,7 +361,7 @@ export function TaskDetailModal({
             <button
               type="button"
               onClick={onClose}
-              title="Close"
+              title={t('taskDetail.close')}
               className="p-1.5 rounded-lg text-muted hover:text-text hover:bg-bg transition-colors"
             >
               <X size={16} />
@@ -346,10 +370,13 @@ export function TaskDetailModal({
         </div>
 
         {/* Status & Quick Actions Bar */}
-        <div className="flex items-center justify-between gap-3 flex-wrap px-5 py-2.5 border-b border-border/70 bg-surface text-xs shrink-0">
+        <div
+          style={{ flexShrink: 0 }}
+          className="flex items-center justify-between gap-3 flex-wrap px-4 py-2 border-b border-border/70 text-xs"
+        >
           <div className="flex items-center gap-2">
             <label htmlFor="task-detail-status" className="text-muted font-medium">
-              Status
+              {t('taskDetail.status')}
             </label>
             <select
               id="task-detail-status"
@@ -373,7 +400,7 @@ export function TaskDetailModal({
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 font-medium transition-colors"
               >
                 <CheckCircle2 size={13} />
-                <span>Mark Done</span>
+                <span>{t('table.complete')}</span>
               </button>
             )}
 
@@ -395,14 +422,31 @@ export function TaskDetailModal({
                 ) : (
                   <CheckCircle2 size={13} />
                 )}
-                <span>{isClosed ? 'Reopen Issue' : 'Close Issue'}</span>
+                <span>
+                  {togglingState
+                    ? isClosed
+                      ? t('taskDetail.reopeningIssue')
+                      : t('taskDetail.closingIssue')
+                    : isClosed
+                      ? t('taskDetail.reopenIssue')
+                      : t('taskDetail.closeIssue')}
+                </span>
               </button>
             )}
           </div>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-5 text-xs">
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            fontSize: '12px',
+          }}
+          className="px-4 py-3 flex flex-col gap-4 text-xs"
+        >
           {actionError && (
             <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 flex items-center gap-2">
               <AlertTriangle size={14} className="shrink-0" />
@@ -435,7 +479,7 @@ export function TaskDetailModal({
               )}
               {assignees.length > 0 && (
                 <div className="flex items-center gap-1.5 text-muted">
-                  <span className="font-medium">Assignees:</span>
+                  <span className="font-medium">{t('taskDetail.assignees')}:</span>
                   <span className="text-text font-mono">
                     {assignees.map((a) => `@${a}`).join(', ')}
                   </span>
@@ -445,15 +489,23 @@ export function TaskDetailModal({
           )}
 
           {/* Description */}
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-1.5">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Description
+              {t('taskDetail.description')}
             </h3>
-            <div className="p-3.5 rounded-lg bg-bg border border-border text-text leading-relaxed">
+            <div
+              style={{
+                backgroundColor: 'var(--bg, #16161c)',
+                fontSize: '12px',
+                lineHeight: 1.5,
+                overflowX: 'auto',
+              }}
+              className="p-3 rounded-lg border border-border text-text"
+            >
               {decodedBody ? (
                 <MarkdownRenderer content={decodedBody} />
               ) : (
-                <p className="text-muted italic">No description provided.</p>
+                <p className="text-muted italic">{t('taskDetail.noDescription')}</p>
               )}
             </div>
           </section>
@@ -464,7 +516,9 @@ export function TaskDetailModal({
               <div className="flex items-center justify-between">
                 <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
                   <MessageSquare size={13} />
-                  <span>Comments ({comments.length})</span>
+                  <span>
+                    {t('taskDetail.comments')} ({comments.length})
+                  </span>
                 </h3>
                 <button
                   type="button"
@@ -477,7 +531,7 @@ export function TaskDetailModal({
                   className="inline-flex items-center gap-1 text-[11px] text-muted hover:text-text transition-colors disabled:opacity-50"
                 >
                   <RefreshCw size={11} className={detailsLoading ? 'animate-spin' : ''} />
-                  <span>Refresh</span>
+                  <span>{t('app.refreshTasks')}</span>
                 </button>
               </div>
 
@@ -490,10 +544,10 @@ export function TaskDetailModal({
               {detailsLoading && comments.length === 0 ? (
                 <div className="flex items-center gap-2 text-muted py-3">
                   <Loader2 size={14} className="animate-spin" />
-                  <span>Loading issue details and comments...</span>
+                  <span>{t('taskDetail.loading')}</span>
                 </div>
               ) : comments.length === 0 ? (
-                <p className="text-muted italic py-1">No comments yet.</p>
+                <p className="text-muted italic py-1">{t('taskDetail.noComments')}</p>
               ) : (
                 <div className="flex flex-col gap-2.5">
                   {comments.map((comment, idx) => (
@@ -519,7 +573,7 @@ export function TaskDetailModal({
               <form onSubmit={handleAddComment} className="flex flex-col gap-2 pt-1">
                 <textarea
                   rows={3}
-                  placeholder="Write a comment (Markdown supported)..."
+                  placeholder={t('taskDetail.addCommentPlaceholder')}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   disabled={submittingComment}
@@ -536,7 +590,7 @@ export function TaskDetailModal({
                     ) : (
                       <Send size={13} />
                     )}
-                    <span>{submittingComment ? 'Posting...' : 'Comment'}</span>
+                    <span>{submittingComment ? t('taskDetail.posting') : t('taskDetail.comment')}</span>
                   </button>
                 </div>
               </form>
@@ -545,14 +599,19 @@ export function TaskDetailModal({
         </div>
 
         {/* Footer: Remove from Project vs Delete Issue on GitHub */}
-        <div className="px-5 py-3 border-t border-border bg-bg/80 flex flex-col gap-2.5 shrink-0 text-xs">
+        <div
+          style={{ flexShrink: 0, backgroundColor: 'var(--bg, #16161c)' }}
+          className="px-4 py-2.5 border-t border-border flex flex-col gap-2 text-xs"
+        >
           {isGitHubIssue && confirmingDeleteIssue && (
             <div className="p-2.5 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 text-red-400">
                 <AlertTriangle size={14} className="shrink-0" />
                 <span>
-                  Permanently delete <strong>#{task.number}</strong> in{' '}
-                  <strong>{task.repository}</strong> on GitHub? This cannot be undone.
+                  {t('taskDetail.deleteIssueConfirm', {
+                    number: task.number ?? '',
+                    title: decodedTitle,
+                  })}
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -562,7 +621,7 @@ export function TaskDetailModal({
                   disabled={deletingIssue}
                   className="px-2.5 py-1 rounded-md border border-border text-muted hover:text-text bg-surface transition-colors"
                 >
-                  Cancel
+                  {t('createModal.cancel')}
                 </button>
                 <button
                   type="button"
@@ -571,7 +630,7 @@ export function TaskDetailModal({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-600 text-white hover:bg-red-500 font-medium transition-colors disabled:opacity-50"
                 >
                   {deletingIssue && <Loader2 size={12} className="animate-spin" />}
-                  <span>{deletingIssue ? 'Deleting...' : 'Confirm Permanent Delete'}</span>
+                  <span>{t('taskDetail.deleteIssueOnGitHub')}</span>
                 </button>
               </div>
             </div>
@@ -585,7 +644,7 @@ export function TaskDetailModal({
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-surface font-medium transition-colors"
               >
                 <FolderMinus size={13} />
-                <span>Remove from Project</span>
+                <span>{t('taskDetail.removeFromProject')}</span>
               </button>
 
               {isGitHubIssue && !confirmingDeleteIssue && (
@@ -595,7 +654,7 @@ export function TaskDetailModal({
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 font-medium transition-colors"
                 >
                   <Trash2 size={13} />
-                  <span>Delete Issue on GitHub</span>
+                  <span>{t('taskDetail.deleteIssueOnGitHub')}</span>
                 </button>
               )}
             </div>
@@ -605,11 +664,16 @@ export function TaskDetailModal({
               onClick={onClose}
               className="px-3 py-1.5 rounded-lg border border-border text-muted hover:text-text hover:bg-surface font-medium transition-colors"
             >
-              Close
+              {t('taskDetail.close')}
             </button>
           </div>
         </div>
       </div>
     </div>
   )
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalContent, document.body)
+  }
+  return modalContent
 }

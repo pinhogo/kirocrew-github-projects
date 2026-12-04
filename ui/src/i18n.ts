@@ -36,6 +36,14 @@ const en = {
   'kanban.createTaskHere': '+ Create task here',
   'kanban.noStatus': 'No Status',
   'kanban.dropHere': 'Drop task here',
+  'kanban.addColumn': 'New Column',
+  'kanban.newColumnPlaceholder': 'Column name...',
+  'kanban.columnColor': 'Color',
+  'kanban.saveColumn': 'Save',
+  'kanban.renameColumn': 'Rename column',
+  'kanban.columnCreateError': 'Failed to create column: {error}',
+  'kanban.columnRenameError': 'Failed to rename column: {error}',
+  'kanban.duplicateColumn': 'A column with this name already exists.',
 
   // TableView
   'table.emptyFilter': 'No tasks found with the current filters.',
@@ -167,6 +175,14 @@ const es: Record<TranslationKey, string> = {
   'kanban.createTaskHere': '+ Crear tarea aquí',
   'kanban.noStatus': 'Sin estado',
   'kanban.dropHere': 'Soltar tarea aquí',
+  'kanban.addColumn': 'Nueva columna',
+  'kanban.newColumnPlaceholder': 'Nombre de la columna...',
+  'kanban.columnColor': 'Color',
+  'kanban.saveColumn': 'Guardar',
+  'kanban.renameColumn': 'Renombrar columna',
+  'kanban.columnCreateError': 'Error al crear la columna: {error}',
+  'kanban.columnRenameError': 'Error al renombrar la columna: {error}',
+  'kanban.duplicateColumn': 'Ya existe una columna con ese nombre.',
 
   // TableView
   'table.emptyFilter': 'No se encontraron tareas con los filtros actuales.',
@@ -296,6 +312,14 @@ const ptBR: Record<TranslationKey, string> = {
   'kanban.createTaskHere': '+ Criar tarefa aqui',
   'kanban.noStatus': 'Sem status',
   'kanban.dropHere': 'Soltar tarefa aqui',
+  'kanban.addColumn': 'Nova coluna',
+  'kanban.newColumnPlaceholder': 'Nome da coluna...',
+  'kanban.columnColor': 'Cor',
+  'kanban.saveColumn': 'Salvar',
+  'kanban.renameColumn': 'Renomear coluna',
+  'kanban.columnCreateError': 'Falha ao criar coluna: {error}',
+  'kanban.columnRenameError': 'Falha ao renomear coluna: {error}',
+  'kanban.duplicateColumn': 'Já existe uma coluna com esse nome.',
 
   // TableView
   'table.emptyFilter': 'Nenhuma tarefa encontrada com os filtros atuais.',
