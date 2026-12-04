@@ -1,6 +1,15 @@
 import { StatusOption } from '../types'
 
-const DONE_STATUS_NAMES = ['done', 'completed', 'concluído', 'concluido', 'closed']
+const DONE_STATUS_NAMES = [
+  'done',
+  'completed',
+  'concluído',
+  'concluido',
+  'closed',
+  'hecho',
+  'completado',
+  'finalizado',
+]
 
 export function isDoneStatus(status?: string): boolean {
   if (!status) return false

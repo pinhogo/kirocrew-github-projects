@@ -1,6 +1,6 @@
 {
   "name": "github-projects",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "GitHub Projects",
   "description": "Manage GitHub Projects v2 tasks inside Kiro Crew with dynamic Kanban and table views, instant column status updates, quick draft issue creation, and real-time filtering. Automatically detects your authenticated GitHub CLI owner or switches cleanly to any organization board.",
   "author": "pinho",
@@ -35,6 +35,17 @@
     }
   ],
   "l10n": {
+    "es": {
+      "displayName": "GitHub Projects",
+      "description": "Tablero Kanban y gestión completa de tareas para GitHub Projects v2 integrado en Kiro Crew.",
+      "pageLabel": "GitHub Projects",
+      "highlights": [
+        "Tablero Kanban dinámico y tabla de issues con cambio instantáneo y múltiples columnas",
+        "Creación rápida de tareas, arrastrar y soltar, transición de estados y acciones de issues en GitHub",
+        "Detección automática del usuario autenticado en gh CLI y cambio entre proyectos y organizaciones",
+        "Incluye el agente especialista project-manager, lanzadores de agentes/subagentes y la skill github-projects"
+      ]
+    },
     "pt-BR": {
       "displayName": "GitHub Projects",
       "description": "Quadro Kanban e gestão completa de tarefas para GitHub Projects v2 integrado ao Kiro Crew.",
