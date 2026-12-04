@@ -20,6 +20,7 @@ import { GitHubTask, StatusOption } from '../types'
 import { findDoneStatusName, isDoneStatus } from '../utils/status'
 import { decodeUnicodeEscapes } from '../utils/unicode'
 import { useI18n } from '../i18n'
+import { ConfirmDialog } from './ConfirmDialog'
 
 export interface TaskDetailModalProps {
   task: GitHubTask | null
@@ -88,6 +89,7 @@ export function TaskDetailModal({
   const [submittingComment, setSubmittingComment] = useState(false)
   const [togglingState, setTogglingState] = useState(false)
   const [confirmingDeleteIssue, setConfirmingDeleteIssue] = useState(false)
+  const [confirmingRemove, setConfirmingRemove] = useState(false)
   const [deletingIssue, setDeletingIssue] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -231,10 +233,7 @@ export function TaskDetailModal({
   }
 
   const handleRemoveFromProject = () => {
-    if (window.confirm(t('taskCard.deleteConfirm', { title: decodedTitle }))) {
-      onRemoveFromProject(task.id)
-      onClose()
-    }
+    setConfirmingRemove(true)
   }
 
   const handleDeleteIssueOnGitHub = async () => {
@@ -669,6 +668,19 @@ export function TaskDetailModal({
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={confirmingRemove}
+        title={t('taskDetail.removeFromProject')}
+        description={t('taskCard.deleteConfirm', { title: decodedTitle })}
+        destructive
+        onCancel={() => setConfirmingRemove(false)}
+        onConfirm={() => {
+          setConfirmingRemove(false)
+          onRemoveFromProject(task.id)
+          onClose()
+        }}
+      />
     </div>
   )
 

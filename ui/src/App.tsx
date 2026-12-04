@@ -9,7 +9,7 @@ import {
   ExternalLink,
   Layers,
 } from 'lucide-react'
-import { useAppApi } from '@kirocrew/app-sdk'
+import { useAppApi, useNotify } from '@kirocrew/app-sdk'
 import { GitHubTask, StatusOption, AvailableProject } from './types'
 import { KanbanBoard } from './components/KanbanBoard'
 import { TableView } from './components/TableView'
@@ -39,6 +39,7 @@ const KNOWN_STATUS_ORDER = [
 
 export default function App() {
   const api = useAppApi()
+  const notify = useNotify()
   const { t } = useI18n()
 
   // Configuration & Navigation with LocalStorage Persistence
@@ -236,10 +237,12 @@ export default function App() {
           if (projectNumber <= 0 && res.project.number) {
             setProjectNumber(res.project.number)
           }
-          // Extrai opções do primeiro campo Status encontrado
-          const sf = res.project.status_fields?.find(
-            (f: any) => f.name.toLowerCase() === 'status' || f.options?.length > 0
-          )
+          // Prefer exact "Status" field first, then fall back to any single-select field with options
+          const statusFields = Array.isArray(res.project.status_fields) ? res.project.status_fields : []
+          const sf =
+            statusFields.find((f: any) => f.name?.toLowerCase() === 'status' && f.options?.length > 0) ||
+            statusFields.find((f: any) => f.name?.toLowerCase() === 'status') ||
+            statusFields.find((f: any) => f.options?.length > 0)
           if (sf && Array.isArray(sf.options) && sf.options.length > 0) {
             setStatusOptions(sf.options)
           }
@@ -308,7 +311,7 @@ export default function App() {
 
   // Move task status
   const handleMoveStatus = async (taskId: string, newStatus: string) => {
-    const previousTasks = [...tasks]
+    const previousStatus = tasks.find((t) => t.id === taskId)?.status
     // Optimistic
     setTasks((prev) =>
       prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
@@ -322,8 +325,12 @@ export default function App() {
         status: newStatus,
       })
     } catch (err: any) {
-      alert(t('app.moveTaskError', { error: err?.message || String(err) }))
-      setTasks(previousTasks) // Revert
+      notify(t('app.moveTaskError', { error: err?.message || String(err) }), { type: 'error' })
+      if (previousStatus !== undefined) {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? { ...t, status: previousStatus } : t))
+        )
+      }
     }
   }
 
@@ -336,8 +343,8 @@ export default function App() {
   ) => {
     const dragged = tasks.find((item) => item.id === taskId)
     if (!dragged) return
-    const statusChanged = dragged.status !== targetStatus
-    const previousTasks = [...tasks]
+    const previousStatus = dragged.status
+    const statusChanged = previousStatus !== targetStatus
 
     const withoutDragged = tasks.filter((item) => item.id !== taskId)
     const updatedDragged: GitHubTask = statusChanged
@@ -373,9 +380,10 @@ export default function App() {
           status: targetStatus,
         })
       } catch (err: any) {
-        alert(t('app.moveTaskError', { error: err?.message || String(err) }))
-        setTasks(previousTasks)
-        saveTaskOrder(previousTasks)
+        notify(t('app.moveTaskError', { error: err?.message || String(err) }), { type: 'error' })
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? { ...t, status: previousStatus } : t))
+        )
       }
     }
   }
@@ -395,7 +403,7 @@ export default function App() {
         item_id: taskId,
       })
     } catch (err: any) {
-      alert(t('app.deleteTaskError', { error: err?.message || String(err) }))
+      notify(t('app.deleteTaskError', { error: err?.message || String(err) }), { type: 'error' })
       setTasks(previousTasks) // Revert
     }
   }
@@ -435,7 +443,7 @@ export default function App() {
         throw new Error(res?.error || 'Unknown error')
       }
     } catch (err: any) {
-      alert(t('kanban.columnCreateError', { error: err?.message || String(err) }))
+      notify(t('kanban.columnCreateError', { error: err?.message || String(err) }), { type: 'error' })
       throw err
     }
   }
@@ -465,7 +473,7 @@ export default function App() {
         throw new Error(res?.error || 'Unknown error')
       }
     } catch (err: any) {
-      alert(t('kanban.columnRenameError', { error: err?.message || String(err) }))
+      notify(t('kanban.columnRenameError', { error: err?.message || String(err) }), { type: 'error' })
       setStatusOptions(prevOptions)
       setTasks(prevTasks)
       throw err
